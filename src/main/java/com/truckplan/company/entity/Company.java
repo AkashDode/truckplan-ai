@@ -1,3 +1,4 @@
+
 package com.truckplan.company.entity;
 
 import com.truckplan.common.entity.BaseEntity;
@@ -17,14 +18,30 @@ public class Company extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "company_name")
+    @Column(
+        name = "company_name",
+        nullable = false,
+        length = 255
+    )
     private String companyName;
 
-    @Column(name = "contact_email")
+    @Column(
+        name = "contact_email",
+        length = 255
+    )
     private String contactEmail;
 
-    @Column(name = "contact_phone")
+    @Column(
+        name = "contact_phone",
+        length = 50
+    )
     private String contactPhone;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(
+        name = "status",
+        nullable = false,
+        length = 20
+    )
+    private CompanyStatus status;
 }

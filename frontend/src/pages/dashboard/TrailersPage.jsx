@@ -1,0 +1,323 @@
+import { useEffect, useState } from "react";
+import {
+  Plus,
+  Search,
+  RefreshCw,
+  Container,
+  X,
+  Weight,
+} from "lucide-react";
+import trailerApi from "../../api/trailerApi";
+
+const initialForm = {
+  trailerNumber: "",
+  trailerType: "",
+  vin: "",
+  capacity: "",
+  status: "AVAILABLE",
+};
+
+export default function TrailersPage() {
+  const [trailers, setTrailers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(initialForm);
+
+  const loadTrailers = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await trailerApi.getAll();
+      const data = response?.data ?? response;
+
+      setTrailers(
+        Array.isArray(data) ? data : data?.content ?? []
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Unable to load trailers. Check the backend API."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTrailers();
+  }, []);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+
+    try {
+      setSaving(true);
+
+      await trailerApi.create({
+        ...form,
+        capacity: Number(form.capacity),
+      });
+
+      setForm(initialForm);
+      setShowForm(false);
+      await loadTrailers();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Unable to save trailer. Verify the backend API fields."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const filteredTrailers = trailers.filter((trailer) => {
+    const query = search.toLowerCase();
+
+    return [
+      trailer.trailerNumber,
+      trailer.trailerType,
+      trailer.vin,
+      trailer.status,
+    ].some((value) => String(value ?? "").toLowerCase().includes(query));
+  });
+
+  const statusClass = (status) => {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "available") return "status-badge status-success";
+    if (value === "in_use" || value === "assigned") {
+      return "status-badge status-info";
+    }
+    if (value === "maintenance") return "status-badge status-warning";
+
+    return "status-badge status-danger";
+  };
+
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-page-header">
+        <div>
+          <span className="page-eyebrow">FLEET MANAGEMENT</span>
+          <h1>Trailers</h1>
+          <p>Manage trailer inventory, types and carrying capacity.</p>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-primary-custom"
+          onClick={() => setShowForm((previous) => !previous)}
+        >
+          {showForm ? <X size={18} /> : <Plus size={18} />}
+          {showForm ? "Close Form" : "Add Trailer"}
+        </button>
+      </div>
+
+      {error && <div className="alert alert-warning">{error}</div>}
+
+      {showForm && (
+        <div className="dashboard-panel mb-4">
+          <div className="dashboard-panel-header">
+            <div>
+              <h3>Add New Trailer</h3>
+              <p>Enter the trailer information below.</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="dashboard-form-grid">
+              <div className="form-group">
+                <label htmlFor="trailerNumber">Trailer Number *</label>
+                <input
+                  id="trailerNumber"
+                  name="trailerNumber"
+                  className="form-control"
+                  value={form.trailerNumber}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="trailerType">Trailer Type *</label>
+                <select
+                  id="trailerType"
+                  name="trailerType"
+                  className="form-select"
+                  value={form.trailerType}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Select trailer type</option>
+                  <option value="DRY_VAN">Dry Van</option>
+                  <option value="REEFER">Reefer</option>
+                  <option value="FLATBED">Flatbed</option>
+                  <option value="TANKER">Tanker</option>
+                  <option value="STEP_DECK">Step Deck</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="vin">VIN *</label>
+                <input
+                  id="vin"
+                  name="vin"
+                  className="form-control"
+                  value={form.vin}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="capacity">Capacity *</label>
+                <input
+                  id="capacity"
+                  name="capacity"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  className="form-control"
+                  value={form.capacity}
+                  onChange={handleChange}
+                  required
+                  placeholder="Enter capacity"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="status">Status *</label>
+                <select
+                  id="status"
+                  name="status"
+                  className="form-select"
+                  value={form.status}
+                  onChange={handleChange}
+                >
+                  <option value="AVAILABLE">Available</option>
+                  <option value="IN_USE">In Use</option>
+                  <option value="MAINTENANCE">Maintenance</option>
+                  <option value="INACTIVE">Inactive</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="d-flex justify-content-end gap-2 mt-4">
+              <button
+                type="button"
+                className="btn btn-outline-custom"
+                onClick={() => setShowForm(false)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="btn btn-primary-custom"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save Trailer"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="dashboard-panel">
+        <div className="dashboard-panel-header">
+          <div>
+            <h3>Trailer Inventory</h3>
+            <p>{trailers.length} registered trailers</p>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-outline-custom"
+            onClick={loadTrailers}
+            disabled={loading}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+        </div>
+
+        <div className="dashboard-toolbar">
+          <div className="dashboard-search">
+            <Search size={18} />
+            <input
+              type="search"
+              placeholder="Search trailers..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="table-responsive">
+          <table className="table dashboard-table align-middle">
+            <thead>
+              <tr>
+                <th>Trailer Number</th>
+                <th>Trailer Type</th>
+                <th>VIN</th>
+                <th>Capacity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="5" className="text-center py-5">
+                    Loading trailers...
+                  </td>
+                </tr>
+              ) : filteredTrailers.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="text-center py-5">
+                    <Container size={30} className="mb-2" />
+                    <p className="mb-0">No trailers found.</p>
+                  </td>
+                </tr>
+              ) : (
+                filteredTrailers.map((trailer) => (
+                  <tr key={trailer.id}>
+                    <td>
+                      <strong>{trailer.trailerNumber || "—"}</strong>
+                    </td>
+                    <td>{trailer.trailerType || "—"}</td>
+                    <td>{trailer.vin || "—"}</td>
+                    <td>
+                      <Weight size={15} className="me-1" />
+                      {trailer.capacity ?? "—"}
+                    </td>
+                    <td>
+                      <span className={statusClass(trailer.status)}>
+                        {trailer.status || "Unknown"}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
