@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useNavigate
+} from "react-router-dom";
 
 import {
   Truck,
@@ -20,6 +24,7 @@ import { useAuth } from "../../auth/AuthContext";
 
 function RegisterPage() {
   const { register, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     companyName: "",
@@ -89,57 +94,74 @@ function RegisterPage() {
   };
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
 
-    setError("");
+  event.preventDefault();
 
-    const validationError = validateForm();
+  setError("");
 
-    if (validationError) {
-      setError(validationError);
-      return;
+  const validationError = validateForm();
+
+  if (validationError) {
+    setError(validationError);
+    return;
+  }
+
+  try {
+
+    setLoading(true);
+
+    await register({
+      companyName: formData.companyName.trim(),
+      firstName: formData.firstName.trim(),
+      lastName: formData.lastName.trim(),
+      username: formData.username.trim(),
+      email: formData.email.trim(),
+      password: formData.password,
+    });
+
+    alert("Registration Successful");
+
+    navigate("/login");
+
+  } catch (err) {
+
+    const status = err.response?.status;
+
+    if (!err.response) {
+
+      setError(
+        "Unable to connect to TruckPlan AI. Please check whether the backend server is running."
+      );
+
+    } else if (status === 409) {
+
+      setError(
+        err.response?.data ||
+        "Username or email already exists."
+      );
+
+    } else if (status === 400) {
+
+      setError(
+        err.response?.data ||
+        "Please check your registration details."
+      );
+
+    } else {
+
+      setError(
+        err.response?.data ||
+        "Registration failed. Please try again."
+      );
+
     }
 
-    try {
-      setLoading(true);
+  } finally {
 
-      await register({
-        companyName: formData.companyName.trim(),
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-        username: formData.username.trim(),
-        email: formData.email.trim(),
-        password: formData.password,
-      });
+    setLoading(false);
 
-      // AuthContext handles the registration response
-      // and authentication state.
-    } catch (err) {
-      const status = err.response?.status;
-
-      if (!err.response) {
-        setError(
-          "Unable to connect to TruckPlan AI. Please check whether the backend server is running."
-        );
-      } else if (status === 409) {
-        setError(
-          "An account with these details may already exist. Please use different registration details."
-        );
-      } else if (status === 400) {
-        setError(
-          err.response?.data?.message ||
-            "Please check your registration details."
-        );
-      } else {
-        setError(
-          err.response?.data?.message ||
-            "Registration failed. Please try again."
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  }
+};
 
   return (
     <div className="auth-page">
