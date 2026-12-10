@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -6,6 +7,7 @@ import {
   Truck,
   X,
   Gauge,
+  Pencil,
 } from "lucide-react";
 import truckApi from "../../api/truckApi";
 
@@ -27,6 +29,7 @@ export default function TrucksPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingTruckId, setEditingTruckId] = useState(null);
   const [form, setForm] = useState(initialForm);
 
   const loadTrucks = async () => {
@@ -61,6 +64,30 @@ export default function TrucksPage() {
     }));
   };
 
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingTruckId(null);
+    setForm(initialForm);
+  };
+
+  const handleEdit = (truck) => {
+    setEditingTruckId(truck.id);
+
+    setForm({
+      truckNumber: truck.truckNumber ?? "",
+      vin: truck.vin ?? "",
+      make: truck.make ?? "",
+      model: truck.model ?? "",
+      manufacturingYear: truck.manufacturingYear ?? "",
+      licensePlate: truck.licensePlate ?? "",
+      currentMileage: truck.currentMileage ?? "",
+      status: truck.status ?? "AVAILABLE",
+    });
+
+    setError("");
+    setShowForm(true);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -68,14 +95,19 @@ export default function TrucksPage() {
     try {
       setSaving(true);
 
-      await truckApi.create({
+      const payload = {
         ...form,
         manufacturingYear: Number(form.manufacturingYear),
-        currentMileage: Number(form.currentMileage),
-      });
+        currentMileage: Number(form.currentMileage || 0),
+      };
 
-      setForm(initialForm);
-      setShowForm(false);
+      if (editingTruckId !== null) {
+        await truckApi.update(editingTruckId, payload);
+      } else {
+        await truckApi.create(payload);
+      }
+
+      closeForm();
       await loadTrucks();
     } catch (err) {
       setError(
@@ -104,10 +136,14 @@ export default function TrucksPage() {
     const value = String(status || "").toLowerCase();
 
     if (value === "available") return "status-badge status-success";
+
     if (value === "in_use" || value === "assigned") {
       return "status-badge status-info";
     }
-    if (value === "maintenance") return "status-badge status-warning";
+
+    if (value === "maintenance") {
+      return "status-badge status-warning";
+    }
 
     return "status-badge status-danger";
   };
@@ -124,7 +160,15 @@ export default function TrucksPage() {
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => setShowForm((previous) => !previous)}
+          onClick={() => {
+            if (showForm) {
+              closeForm();
+            } else {
+              setEditingTruckId(null);
+              setForm(initialForm);
+              setShowForm(true);
+            }
+          }}
         >
           {showForm ? <X size={18} /> : <Plus size={18} />}
           {showForm ? "Close Form" : "Add Truck"}
@@ -137,7 +181,9 @@ export default function TrucksPage() {
         <div className="dashboard-panel mb-4">
           <div className="dashboard-panel-header">
             <div>
-              <h3>Add New Truck</h3>
+              <h3>
+                {editingTruckId !== null ? "Edit Truck" : "Add New Truck"}
+              </h3>
               <p>Enter the vehicle details below.</p>
             </div>
           </div>
@@ -195,7 +241,9 @@ export default function TrucksPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="manufacturingYear">Manufacturing Year *</label>
+                <label htmlFor="manufacturingYear">
+                  Manufacturing Year *
+                </label>
                 <input
                   id="manufacturingYear"
                   name="manufacturingYear"
@@ -255,7 +303,7 @@ export default function TrucksPage() {
               <button
                 type="button"
                 className="btn btn-outline-custom"
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
               >
                 Cancel
               </button>
@@ -265,7 +313,11 @@ export default function TrucksPage() {
                 className="btn btn-primary-custom"
                 disabled={saving}
               >
-                {saving ? "Saving..." : "Save Truck"}
+                {saving
+                  ? "Saving..."
+                  : editingTruckId !== null
+                    ? "Update Truck"
+                    : "Save Truck"}
               </button>
             </div>
           </form>
@@ -312,19 +364,20 @@ export default function TrucksPage() {
                 <th>License Plate</th>
                 <th>Mileage</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5">
+                  <td colSpan="7" className="text-center py-5">
                     Loading trucks...
                   </td>
                 </tr>
               ) : filteredTrucks.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5">
+                  <td colSpan="7" className="text-center py-5">
                     <Truck size={30} className="mb-2" />
                     <p className="mb-0">No trucks found.</p>
                   </td>
@@ -332,8 +385,12 @@ export default function TrucksPage() {
               ) : (
                 filteredTrucks.map((truck) => (
                   <tr key={truck.id}>
-                    <td><strong>{truck.truckNumber || "—"}</strong></td>
-                    <td>{[truck.make, truck.model].filter(Boolean).join(" ") || "—"}</td>
+                    <td>
+                      <strong>{truck.truckNumber || "—"}</strong>
+                    </td>
+                    <td>
+                      {[truck.make, truck.model].filter(Boolean).join(" ") || "—"}
+                    </td>
                     <td>{truck.manufacturingYear || "—"}</td>
                     <td>{truck.licensePlate || "—"}</td>
                     <td>
@@ -344,6 +401,17 @@ export default function TrucksPage() {
                       <span className={statusClass(truck.status)}>
                         {truck.status || "Unknown"}
                       </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-custom"
+                        onClick={() => handleEdit(truck)}
+                        title="Edit truck"
+                      >
+                        <Pencil size={15} />
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))
