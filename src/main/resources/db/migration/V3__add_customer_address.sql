@@ -1,0 +1,2 @@
+ALTER TABLE customers
+ADD COLUMN address VARCHAR(1000) NULL;

@@ -1,13 +1,23 @@
+
 package com.truckplan.auth.controller;
 
+import com.truckplan.auth.dto.AuthResponse;
 import com.truckplan.auth.dto.LoginRequest;
 import com.truckplan.auth.dto.RegisterRequest;
 import com.truckplan.auth.service.AuthService;
 
+import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
+import org.springframework.security.core.AuthenticationException;
+
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -17,38 +27,54 @@ public class AuthController {
     private final AuthService authService;
 
     @GetMapping("/health")
-    public String health() {
-        return "TruckPlan AI Authentication Service Running";
+    public ResponseEntity<String> health() {
+
+        return ResponseEntity.ok(
+                "TruckPlan AI Authentication Service Running");
     }
 
+    // Register company and administrator
     @PostMapping("/register")
     public ResponseEntity<?> register(
-            @RequestBody RegisterRequest request) {
+            @Valid @RequestBody RegisterRequest request) {
 
         try {
 
-            authService.register(request);
+            AuthResponse response =
+                    authService.register(request);
 
-            return ResponseEntity.ok(
-                    "Registration Successful");
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(response);
 
-        } catch (RuntimeException ex) {
+        } catch (IllegalArgumentException ex) {
 
-            return ResponseEntity.status(409)
-                    .body(ex.getMessage());
-
-        } catch (Exception ex) {
-
-            return ResponseEntity.badRequest()
-                    .body(ex.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", ex.getMessage()));
         }
     }
 
+    // Login existing user
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request) {
 
-        return ResponseEntity.ok(
-                "Login API Working");
+        try {
+
+            AuthResponse response =
+                    authService.login(request);
+
+            return ResponseEntity.ok(response);
+
+        } catch (AuthenticationException ex) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of(
+                            "message",
+                            "Invalid username or password"
+                    ));
+        }
     }
 }
