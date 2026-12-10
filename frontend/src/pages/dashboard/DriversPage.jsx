@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -8,6 +9,7 @@ import {
   Phone,
   Mail,
   IdCard,
+  Pencil,
 } from "lucide-react";
 import driverApi from "../../api/driverApi";
 
@@ -22,13 +24,22 @@ const initialForm = {
   status: "AVAILABLE",
 };
 
+const statusOptions = [
+  { value: "AVAILABLE", label: "Available" },
+  { value: "ON_DUTY", label: "On Duty" },
+  { value: "ON_LEAVE", label: "On Leave" },
+  { value: "INACTIVE", label: "Inactive" },
+];
+
 export default function DriversPage() {
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingDriverId, setEditingDriverId] = useState(null);
   const [form, setForm] = useState(initialForm);
 
   const loadDrivers = async () => {
@@ -63,6 +74,35 @@ export default function DriversPage() {
     }));
   };
 
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingDriverId(null);
+    setForm(initialForm);
+  };
+
+  const handleEdit = (driver) => {
+    setEditingDriverId(driver.id);
+
+    setForm({
+      firstName: driver.firstName || "",
+      lastName: driver.lastName || "",
+      phone: driver.phone || "",
+      email: driver.email || "",
+      licenseNumber: driver.licenseNumber || "",
+      licenseState: driver.licenseState || "",
+      licenseExpiry: driver.licenseExpiry || "",
+      status: driver.status || "AVAILABLE",
+    });
+
+    setShowForm(true);
+    setError("");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -70,10 +110,13 @@ export default function DriversPage() {
     try {
       setSaving(true);
 
-      await driverApi.create(form);
+      if (editingDriverId !== null) {
+        await driverApi.update(editingDriverId, form);
+      } else {
+        await driverApi.create(form);
+      }
 
-      setForm(initialForm);
-      setShowForm(false);
+      closeForm();
       await loadDrivers();
     } catch (err) {
       setError(
@@ -82,6 +125,30 @@ export default function DriversPage() {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleStatusChange = async (driverId, status) => {
+    try {
+      setError("");
+      setUpdatingStatusId(driverId);
+
+      await driverApi.updateStatus(driverId, status);
+
+      setDrivers((previous) =>
+        previous.map((driver) =>
+          driver.id === driverId
+            ? { ...driver, status }
+            : driver
+        )
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Unable to update driver status."
+      );
+    } finally {
+      setUpdatingStatusId(null);
     }
   };
 
@@ -96,17 +163,25 @@ export default function DriversPage() {
       driver.licenseNumber,
       driver.licenseState,
       driver.status,
-    ].some((value) => String(value ?? "").toLowerCase().includes(query));
+    ].some((value) =>
+      String(value ?? "").toLowerCase().includes(query)
+    );
   });
 
   const statusClass = (status) => {
     const value = String(status || "").toLowerCase();
 
-    if (value === "available") return "status-badge status-success";
+    if (value === "available") {
+      return "status-badge status-success";
+    }
+
     if (value === "on_duty" || value === "assigned") {
       return "status-badge status-info";
     }
-    if (value === "inactive") return "status-badge status-danger";
+
+    if (value === "inactive") {
+      return "status-badge status-danger";
+    }
 
     return "status-badge status-warning";
   };
@@ -123,21 +198,39 @@ export default function DriversPage() {
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => setShowForm((previous) => !previous)}
+          onClick={() => {
+            if (showForm) {
+              closeForm();
+            } else {
+              setEditingDriverId(null);
+              setForm(initialForm);
+              setShowForm(true);
+            }
+          }}
         >
           {showForm ? <X size={18} /> : <Plus size={18} />}
           {showForm ? "Close Form" : "Add Driver"}
         </button>
       </div>
 
-      {error && <div className="alert alert-warning">{error}</div>}
+      {error && (
+        <div className="alert alert-warning">
+          {error}
+        </div>
+      )}
 
       {showForm && (
         <div className="dashboard-panel mb-4">
           <div className="dashboard-panel-header">
             <div>
-              <h3>Add New Driver</h3>
-              <p>Enter the driver's personal and license information.</p>
+              <h3>
+                {editingDriverId !== null
+                  ? "Edit Driver"
+                  : "Add New Driver"}
+              </h3>
+              <p>
+                Enter the driver's personal and license information.
+              </p>
             </div>
           </div>
 
@@ -193,7 +286,9 @@ export default function DriversPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="licenseNumber">License Number *</label>
+                <label htmlFor="licenseNumber">
+                  License Number *
+                </label>
                 <input
                   id="licenseNumber"
                   name="licenseNumber"
@@ -205,7 +300,9 @@ export default function DriversPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="licenseState">License State *</label>
+                <label htmlFor="licenseState">
+                  License State *
+                </label>
                 <input
                   id="licenseState"
                   name="licenseState"
@@ -217,7 +314,9 @@ export default function DriversPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="licenseExpiry">License Expiry *</label>
+                <label htmlFor="licenseExpiry">
+                  License Expiry *
+                </label>
                 <input
                   id="licenseExpiry"
                   name="licenseExpiry"
@@ -238,10 +337,14 @@ export default function DriversPage() {
                   value={form.status}
                   onChange={handleChange}
                 >
-                  <option value="AVAILABLE">Available</option>
-                  <option value="ON_DUTY">On Duty</option>
-                  <option value="ON_LEAVE">On Leave</option>
-                  <option value="INACTIVE">Inactive</option>
+                  {statusOptions.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -250,7 +353,8 @@ export default function DriversPage() {
               <button
                 type="button"
                 className="btn btn-outline-custom"
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -260,7 +364,11 @@ export default function DriversPage() {
                 className="btn btn-primary-custom"
                 disabled={saving}
               >
-                {saving ? "Saving..." : "Save Driver"}
+                {saving
+                  ? "Saving..."
+                  : editingDriverId !== null
+                    ? "Update Driver"
+                    : "Save Driver"}
               </button>
             </div>
           </form>
@@ -307,19 +415,20 @@ export default function DriversPage() {
                 <th>License State</th>
                 <th>License Expiry</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5">
+                  <td colSpan="7" className="text-center py-5">
                     Loading drivers...
                   </td>
                 </tr>
               ) : filteredDrivers.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5">
+                  <td colSpan="7" className="text-center py-5">
                     <Users size={30} className="mb-2" />
                     <p className="mb-0">No drivers found.</p>
                   </td>
@@ -332,6 +441,7 @@ export default function DriversPage() {
                         {driver.firstName} {driver.lastName}
                       </strong>
                     </td>
+
                     <td>
                       <div className="d-flex flex-column gap-1">
                         <span>
@@ -344,16 +454,61 @@ export default function DriversPage() {
                         </span>
                       </div>
                     </td>
+
                     <td>
                       <IdCard size={15} className="me-1" />
                       {driver.licenseNumber || "—"}
                     </td>
+
                     <td>{driver.licenseState || "—"}</td>
+
                     <td>{driver.licenseExpiry || "—"}</td>
+
                     <td>
-                      <span className={statusClass(driver.status)}>
-                        {driver.status || "Unknown"}
-                      </span>
+                      <div className="d-flex flex-column gap-2">
+                        <span className={statusClass(driver.status)}>
+                          {driver.status || "Unknown"}
+                        </span>
+
+                        <select
+                          className="form-select form-select-sm"
+                          value={driver.status || "AVAILABLE"}
+                          disabled={updatingStatusId === driver.id}
+                          onChange={(event) =>
+                            handleStatusChange(
+                              driver.id,
+                              event.target.value
+                            )
+                          }
+                          aria-label={`Change status for ${driver.firstName} ${driver.lastName}`}
+                        >
+                          {statusOptions.map((option) => (
+                            <option
+                              key={option.value}
+                              value={option.value}
+                            >
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+
+                        {updatingStatusId === driver.id && (
+                          <small>Updating...</small>
+                        )}
+                      </div>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-outline-custom btn-sm"
+                        onClick={() => handleEdit(driver)}
+                        disabled={saving}
+                        title="Edit driver"
+                      >
+                        <Pencil size={15} />
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))

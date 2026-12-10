@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -6,6 +7,7 @@ import {
   Container,
   X,
   Weight,
+  Pencil,
 } from "lucide-react";
 import trailerApi from "../../api/trailerApi";
 
@@ -24,6 +26,7 @@ export default function TrailersPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingTrailerId, setEditingTrailerId] = useState(null);
   const [form, setForm] = useState(initialForm);
 
   const loadTrailers = async () => {
@@ -60,6 +63,27 @@ export default function TrailersPage() {
     }));
   };
 
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingTrailerId(null);
+    setForm(initialForm);
+  };
+
+  const handleEdit = (trailer) => {
+    setEditingTrailerId(trailer.id);
+
+    setForm({
+      trailerNumber: trailer.trailerNumber ?? "",
+      trailerType: trailer.trailerType ?? "",
+      vin: trailer.vin ?? "",
+      capacity: trailer.capacity ?? "",
+      status: trailer.status ?? "AVAILABLE",
+    });
+
+    setError("");
+    setShowForm(true);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -67,13 +91,18 @@ export default function TrailersPage() {
     try {
       setSaving(true);
 
-      await trailerApi.create({
+      const payload = {
         ...form,
         capacity: Number(form.capacity),
-      });
+      };
 
-      setForm(initialForm);
-      setShowForm(false);
+      if (editingTrailerId !== null) {
+        await trailerApi.update(editingTrailerId, payload);
+      } else {
+        await trailerApi.create(payload);
+      }
+
+      closeForm();
       await loadTrailers();
     } catch (err) {
       setError(
@@ -100,10 +129,14 @@ export default function TrailersPage() {
     const value = String(status || "").toLowerCase();
 
     if (value === "available") return "status-badge status-success";
+
     if (value === "in_use" || value === "assigned") {
       return "status-badge status-info";
     }
-    if (value === "maintenance") return "status-badge status-warning";
+
+    if (value === "maintenance") {
+      return "status-badge status-warning";
+    }
 
     return "status-badge status-danger";
   };
@@ -120,7 +153,15 @@ export default function TrailersPage() {
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => setShowForm((previous) => !previous)}
+          onClick={() => {
+            if (showForm) {
+              closeForm();
+            } else {
+              setEditingTrailerId(null);
+              setForm(initialForm);
+              setShowForm(true);
+            }
+          }}
         >
           {showForm ? <X size={18} /> : <Plus size={18} />}
           {showForm ? "Close Form" : "Add Trailer"}
@@ -133,7 +174,11 @@ export default function TrailersPage() {
         <div className="dashboard-panel mb-4">
           <div className="dashboard-panel-header">
             <div>
-              <h3>Add New Trailer</h3>
+              <h3>
+                {editingTrailerId !== null
+                  ? "Edit Trailer"
+                  : "Add New Trailer"}
+              </h3>
               <p>Enter the trailer information below.</p>
             </div>
           </div>
@@ -221,7 +266,7 @@ export default function TrailersPage() {
               <button
                 type="button"
                 className="btn btn-outline-custom"
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
               >
                 Cancel
               </button>
@@ -231,7 +276,11 @@ export default function TrailersPage() {
                 className="btn btn-primary-custom"
                 disabled={saving}
               >
-                {saving ? "Saving..." : "Save Trailer"}
+                {saving
+                  ? "Saving..."
+                  : editingTrailerId !== null
+                    ? "Update Trailer"
+                    : "Save Trailer"}
               </button>
             </div>
           </form>
@@ -277,19 +326,20 @@ export default function TrailersPage() {
                 <th>VIN</th>
                 <th>Capacity</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="text-center py-5">
+                  <td colSpan="6" className="text-center py-5">
                     Loading trailers...
                   </td>
                 </tr>
               ) : filteredTrailers.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="text-center py-5">
+                  <td colSpan="6" className="text-center py-5">
                     <Container size={30} className="mb-2" />
                     <p className="mb-0">No trailers found.</p>
                   </td>
@@ -310,6 +360,17 @@ export default function TrailersPage() {
                       <span className={statusClass(trailer.status)}>
                         {trailer.status || "Unknown"}
                       </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-custom"
+                        onClick={() => handleEdit(trailer)}
+                        title="Edit trailer"
+                      >
+                        <Pencil size={15} />
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))
