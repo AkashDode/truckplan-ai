@@ -14,6 +14,8 @@ import {
   BarChart3,
   Settings,
   Bell,
+  Moon,
+  Sun,
   Menu,
   X,
   LogOut,
@@ -22,12 +24,14 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 
 function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
 
   const navigationGroups = [
@@ -266,6 +270,30 @@ function DashboardLayout() {
           </div>
 
           <div className="topbar-right">
+            {/* Dark mode toggle */}
+            <button
+              type="button"
+              className="topbar-icon-button theme-toggle-button"
+              onClick={toggleTheme}
+              aria-label={
+                isDark
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
+              title={
+                isDark
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
+            >
+              {isDark ? (
+                <Sun size={20} />
+              ) : (
+                <Moon size={20} />
+              )}
+            </button>
+
+            {/* Notifications */}
             <button
               type="button"
               className="topbar-icon-button"
@@ -276,6 +304,7 @@ function DashboardLayout() {
               <span className="notification-dot" />
             </button>
 
+            {/* Profile */}
             <div className="topbar-profile-wrapper">
               <button
                 type="button"

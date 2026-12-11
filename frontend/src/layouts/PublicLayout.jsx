@@ -1,15 +1,19 @@
-
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   Menu,
   X,
   Truck,
   ArrowRight,
+  Moon,
+  Sun,
 } from "lucide-react";
+
+import { useTheme } from "../context/ThemeContext";
+import { Link, NavLink, Outlet } from "react-router-dom";
 
 function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -63,6 +67,15 @@ function PublicLayout() {
           </nav>
 
           <div className="public-nav-actions">
+            <button
+              type="button" 
+              className="theme-toggle-button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+>
+              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
             <Link
               to="/login"
               className="btn btn-outline-primary"
