@@ -1,8 +1,24 @@
+
 /* =========================================
    TRUCKPLAN AI - PUBLIC WEBSITE
 ========================================= */
 
-/* NAVBAR */
+/* PUBLIC THEME VARIABLES */
+
+:root {
+  --public-primary: #173b67;
+  --public-primary-dark: #102b4d;
+  --public-accent: #13a89e;
+  --public-text: #26374a;
+  --public-muted: #6b7b8e;
+  --public-bg: #f5f7fb;
+  --public-border: #e4eaf1;
+  --public-white: #ffffff;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
 
 .public-navbar {
   width: 100%;
@@ -82,7 +98,9 @@
   font-size: 25px;
 }
 
-/* HERO */
+/* =========================================
+   HERO
+========================================= */
 
 .hero-section {
   position: relative;
@@ -177,8 +195,6 @@
   background: rgba(255,255,255,0.12);
 }
 
-/* HERO VISUAL */
-
 .hero-visual {
   position: relative;
   z-index: 2;
@@ -196,7 +212,9 @@
   box-shadow: 0 25px 60px rgba(0,0,0,0.25);
 }
 
-/* TRUST SECTION */
+/* =========================================
+   TRUST SECTION
+========================================= */
 
 .trust-section {
   background: white;
@@ -213,354 +231,24 @@
   letter-spacing: 1px;
 }
 
-/* FEATURE CARDS */
-
-.feature-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  height: 100%;
-  transition: all 0.25s ease;
-}
-
-.feature-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
-  border-color: #cbdde8;
-}
-
-.feature-icon {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--primary-light);
-  color: var(--primary);
-  font-size: 23px;
-  margin-bottom: 22px;
-}
-
-.feature-card h3 {
-  margin-bottom: 12px;
-  font-size: 18px;
-}
-
-.feature-card p {
-  color: var(--text-secondary);
-  line-height: 1.8;
-  margin: 0;
-}
-
-/* PRODUCT SECTION */
-
-.product-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  height: 100%;
-  transition: 0.25s ease;
-}
-
-.product-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-md);
-}
-
-.product-card img {
-  width: 100%;
-  height: 210px;
-  object-fit: cover;
-}
-
-.product-card-body {
-  padding: 24px;
-}
-
-.product-card-body h3 {
-  margin-bottom: 12px;
-}
-
-.product-card-body p {
-  color: var(--text-secondary);
-}
-
-/* STATS */
-
-.stats-section {
-  background: var(--primary);
-  padding: 65px 0;
-  color: white;
-}
-
-.stat-item {
-  text-align: center;
-}
-
-.stat-item h2 {
-  color: white;
-  font-size: 38px;
-  margin-bottom: 8px;
-}
-
-.stat-item p {
-  color: #cbd8e8;
-  font-size: 13px;
-}
-
-/* CTA */
-
-.cta-section {
-  background: linear-gradient(120deg, #eaf3f8, #e5f7f5);
-  padding: 75px 0;
-  text-align: center;
-}
-
-.cta-section h2 {
-  margin-bottom: 15px;
-}
-
-.cta-section p {
-  color: var(--text-secondary);
-  max-width: 620px;
-  margin: 0 auto 25px;
-}
-
-/* PAGE BANNER */
-
-.page-banner {
-  background: linear-gradient(120deg, #102b4d, #20577b);
-  padding: 65px 0;
-  color: white;
-  text-align: center;
-}
-
-.page-banner h1 {
-  color: white;
-  font-size: 38px;
-  margin-bottom: 12px;
-}
-
-.page-banner p {
-  color: #d2deeb;
-  max-width: 650px;
-  margin: 0 auto;
-}
-
-/* CONTACT AND DEMO FORMS */
-
-.public-form-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 32px;
-  box-shadow: var(--shadow-sm);
-}
-
-.public-form-card h2 {
-  font-size: 24px;
-  margin-bottom: 25px;
-}
-
-/* TRACKING */
-
-.tracking-search {
-  max-width: 650px;
-  margin: 0 auto;
-  padding: 12px;
+.trust-item {
   display: flex;
-  gap: 12px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-md);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--public-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 15px;
 }
 
-.tracking-search input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  padding: 10px;
+.trust-item svg {
+  color: var(--public-accent);
 }
 
-/* FOOTER */
-
-.public-footer {
-  background: #10243e;
-  color: #d2deeb;
-  padding: 65px 0 25px;
-}
-
-.footer-brand {
-  color: white;
-  font-size: 22px;
-  font-weight: 800;
-  margin-bottom: 18px;
-}
-
-.footer-description {
-  color: #aebdd0;
-  max-width: 330px;
-  line-height: 1.8;
-}
-
-.footer-column h4 {
-  color: white;
-  font-size: 15px;
-  margin-bottom: 20px;
-}
-
-.footer-column a {
-  display: block;
-  color: #aebdd0;
-  margin-bottom: 12px;
-  font-size: 13px;
-}
-
-.footer-column a:hover {
-  color: #46d3c6;
-}
-
-.footer-bottom {
-  border-top: 1px solid rgba(255,255,255,0.12);
-  margin-top: 45px;
-  padding-top: 22px;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  color: #91a4bb;
-  font-size: 12px;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 991px) {
-  .public-nav-links {
-    gap: 16px;
-  }
-
-  .hero-section {
-    padding: 75px 0;
-  }
-
-  .hero-visual {
-    min-height: 280px;
-    margin-top: 35px;
-  }
-}
-
-@media (max-width: 768px) {
-  .public-navbar-inner {
-    flex-wrap: wrap;
-    padding: 15px 0;
-  }
-
-  .mobile-menu-button {
-    display: block;
-  }
-
-  .public-nav-links {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding: 10px 0;
-  }
-
-  .public-nav-links.open {
-    display: flex;
-  }
-
-  .public-nav-links a {
-    width: 100%;
-    padding: 12px 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .public-nav-actions {
-    margin-left: auto;
-  }
-
-  .hero-section {
-    padding: 65px 0;
-  }
-
-  .hero-content h1 {
-    letter-spacing: -1px;
-  }
-
-  .hero-content p {
-    font-size: 15px;
-  }
-
-  .page-banner h1 {
-    font-size: 30px;
-  }
-
-  .public-form-card {
-    padding: 22px;
-  }
-
-  .tracking-search {
-    flex-direction: column;
-  }
-
-  .tracking-search button {
-    width: 100%;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 480px) {
-  .brand-logo {
-    font-size: 19px;
-  }
-
-  .brand-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .public-nav-actions {
-    width: 100%;
-  }
-
-  .hero-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .hero-actions a {
-    width: 100%;
-  }
-}
-
-/* =========================================================
-   TRUCKPLAN AI - PUBLIC WEBSITE EXTENDED STYLES
-========================================================= */
-
-:root {
-  --public-primary: #173b67;
-  --public-primary-dark: #102b4d;
-  --public-accent: #13a89e;
-  --public-text: #26374a;
-  --public-muted: #6b7b8e;
-  --public-bg: #f5f7fb;
-  --public-border: #e4eaf1;
-  --public-white: #ffffff;
-}
-
-/* =========================================================
+/* =========================================
    COMMON PUBLIC SECTIONS
-========================================================= */
+========================================= */
 
 .section-padding {
   padding: 85px 0;
@@ -618,9 +306,99 @@
   max-width: 700px;
 }
 
-/* =========================================================
-   HOME PAGE HERO
-========================================================= */
+/* =========================================
+   FEATURE AND PRODUCT CARDS
+========================================= */
+
+.feature-card,
+.product-card,
+.value-card,
+.industry-solution-card,
+.product-module-card,
+.workflow-step-card,
+.tracking-step-card {
+  height: 100%;
+  padding: 27px;
+  background: var(--public-white);
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.feature-card:hover,
+.product-card:hover,
+.value-card:hover,
+.industry-solution-card:hover,
+.product-module-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 38px rgba(16, 43, 77, 0.09);
+}
+
+.feature-card h3,
+.product-card h3,
+.value-card h3,
+.industry-solution-card h3,
+.product-module-card h3 {
+  color: var(--public-primary-dark);
+  font-size: 19px;
+  font-weight: 800;
+  margin: 17px 0 10px;
+}
+
+.feature-card p,
+.product-card p,
+.value-card p,
+.industry-solution-card p,
+.product-module-card p {
+  color: var(--public-muted);
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.feature-card > svg,
+.product-card > svg {
+  color: var(--public-accent);
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 23px;
+  margin-bottom: 22px;
+}
+
+.product-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.product-card img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+}
+
+.product-card-body {
+  padding: 24px;
+}
+
+.product-card-body h3 {
+  margin-bottom: 12px;
+}
+
+.product-card-body p {
+  color: var(--text-secondary);
+}
+
+/* =========================================
+   HOME PAGE HERO DASHBOARD
+========================================= */
 
 .hero-label-dot {
   width: 8px;
@@ -765,79 +543,9 @@
   margin-top: 4px;
 }
 
-/* =========================================================
-   TRUST AND FEATURE CARDS
-========================================================= */
-
-.trust-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--public-muted);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 15px;
-}
-
-.trust-item svg {
-  color: var(--public-accent);
-}
-
-.feature-card,
-.product-card,
-.value-card,
-.industry-solution-card,
-.product-module-card,
-.workflow-step-card,
-.tracking-step-card {
-  height: 100%;
-  padding: 27px;
-  background: var(--public-white);
-  border: 1px solid var(--public-border);
-  border-radius: 16px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.feature-card:hover,
-.product-card:hover,
-.value-card:hover,
-.industry-solution-card:hover,
-.product-module-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 16px 38px rgba(16, 43, 77, 0.09);
-}
-
-.feature-card h3,
-.product-card h3,
-.value-card h3,
-.industry-solution-card h3,
-.product-module-card h3 {
-  color: var(--public-primary-dark);
-  font-size: 19px;
-  font-weight: 800;
-  margin: 17px 0 10px;
-}
-
-.feature-card p,
-.product-card p,
-.value-card p,
-.industry-solution-card p,
-.product-module-card p {
-  color: var(--public-muted);
-  font-size: 14px;
-  line-height: 1.8;
-  margin: 0;
-}
-
-.feature-card > svg,
-.product-card > svg {
-  color: var(--public-accent);
-}
-
-/* =========================================================
+/* =========================================
    OPERATIONS SECTION
-========================================================= */
+========================================= */
 
 .operations-visual,
 .about-visual,
@@ -944,6 +652,16 @@
   margin-top: 2px;
 }
 
+/* =========================================
+   STATS
+========================================= */
+
+.stats-section {
+  background: var(--primary);
+  padding: 65px 0;
+  color: white;
+}
+
 .stats-heading {
   margin-bottom: 35px;
 }
@@ -951,6 +669,17 @@
 .stat-item {
   text-align: center;
   padding: 25px 15px;
+}
+
+.stat-item h2 {
+  color: white;
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.stat-item p {
+  color: #cbd8e8;
+  font-size: 13px;
 }
 
 .stat-item strong {
@@ -965,9 +694,9 @@
   font-size: 14px;
 }
 
-/* =========================================================
+/* =========================================
    ABOUT PAGE
-========================================================= */
+========================================= */
 
 .about-visual-main {
   min-height: 280px;
@@ -1043,9 +772,9 @@
   color: var(--public-accent);
 }
 
-/* =========================================================
+/* =========================================
    PRODUCTS PAGE
-========================================================= */
+========================================= */
 
 .product-highlight-card {
   padding: 35px;
@@ -1138,9 +867,9 @@
   box-shadow: 0 15px 40px rgba(16, 43, 77, 0.08);
 }
 
-/* =========================================================
+/* =========================================
    SOLUTIONS PAGE
-========================================================= */
+========================================= */
 
 .solution-intro-card {
   padding: 35px;
@@ -1181,9 +910,9 @@
   flex: 0 0 auto;
 }
 
-/* =========================================================
+/* =========================================
    TRACKING PAGE
-========================================================= */
+========================================= */
 
 .tracking-page-hero {
   padding: 70px 0;
@@ -1204,6 +933,7 @@
 .tracking-hero-content h1 {
   font-size: clamp(30px, 4vw, 45px);
   font-weight: 800;
+  color: #ffffff;
 }
 
 .tracking-hero-content p {
@@ -1333,9 +1063,9 @@
   flex: 0 0 auto;
 }
 
-/* =========================================================
+/* =========================================
    CONTACT PAGE
-========================================================= */
+========================================= */
 
 .contact-info-content,
 .contact-form-card,
@@ -1482,9 +1212,9 @@
   line-height: 1.7;
 }
 
-/* =========================================================
+/* =========================================
    DEMO PAGE
-========================================================= */
+========================================= */
 
 .demo-banner {
   background: linear-gradient(135deg, #102b4d, #1e527d);
@@ -1800,9 +1530,73 @@
   color: var(--public-accent);
 }
 
-/* =========================================================
+/* =========================================
+   PAGE BANNER
+========================================= */
+
+.page-banner {
+  background: linear-gradient(120deg, #102b4d, #20577b);
+  padding: 65px 0;
+  color: white;
+  text-align: center;
+}
+
+.page-banner h1 {
+  color: white;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.page-banner p {
+  color: #d2deeb;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* =========================================
+   PUBLIC FORMS
+========================================= */
+
+.public-form-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.public-form-card h2 {
+  font-size: 24px;
+  margin-bottom: 25px;
+}
+
+/* =========================================
+   TRACKING SEARCH
+========================================= */
+
+.tracking-search {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+}
+
+.tracking-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 10px;
+}
+
+/* =========================================
    AUTHENTICATION PAGES
-========================================================= */
+========================================= */
 
 .auth-page {
   min-height: 100vh;
@@ -2232,43 +2026,9 @@
   accent-color: var(--public-accent);
 }
 
-/* =========================================================
-   PUBLIC FOOTER
-========================================================= */
-
-.public-footer {
-  background: #102b4d;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.public-footer h4,
-.public-footer h5 {
-  color: var(--public-white);
-}
-
-.public-footer a {
-  color: rgba(255, 255, 255, 0.7);
-  text-decoration: none;
-}
-
-.public-footer a:hover {
-  color: #72d8d0;
-}
-
-.footer-column {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.55);
-}
-
-/* =========================================================
+/* =========================================
    CTA SECTION
-========================================================= */
+========================================= */
 
 .cta-section {
   padding: 65px 0;
@@ -2323,9 +2083,734 @@
   gap: 8px;
 }
 
-/* =========================================================
+/* =========================================
+   PUBLIC FOOTER
+========================================= */
+
+.public-footer {
+  background: #102b4d;
+  color: rgba(255, 255, 255, 0.75);
+  padding: 65px 0 25px;
+}
+
+.public-footer h4,
+.public-footer h5 {
+  color: var(--public-white);
+}
+
+.footer-brand {
+  color: white;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.footer-description {
+  color: #aebdd0;
+  max-width: 330px;
+  line-height: 1.8;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-column h4 {
+  color: white;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.footer-column a {
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 0;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.footer-column a:hover,
+.public-footer a:hover {
+  color: #72d8d0;
+}
+
+.public-footer a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.14);
+  margin-top: 45px;
+  padding-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: rgba(255,255,255,0.55);
+  font-size: 12px;
+}
+
+/* =========================================
+   DARK MODE - THEME VARIABLES
+========================================= */
+
+[data-theme="dark"] {
+  --public-primary: #8bbaff;
+  --public-primary-dark: #d8e7fa;
+  --public-accent: #42cfc2;
+  --public-text: #e2e8f0;
+  --public-muted: #a7b5c8;
+  --public-bg: #111e30;
+  --public-border: #304158;
+  --public-white: #17263a;
+}
+
+/* =========================================
+   DARK MODE - PUBLIC LAYOUT
+========================================= */
+
+[data-theme="dark"] .public-layout,
+[data-theme="dark"] .public-main {
+  background: #0b1524;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .public-layout {
+  color-scheme: dark;
+}
+
+/* =========================================
+   DARK MODE - NAVBAR
+========================================= */
+
+[data-theme="dark"] .public-navbar {
+  background: #111c2d;
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-navbar .brand-logo {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .public-navbar .brand-logo span {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .public-nav-links a {
+  color: #b8c7d9;
+}
+
+[data-theme="dark"] .public-nav-links a:hover,
+[data-theme="dark"] .public-nav-links a.active {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .mobile-menu-button {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .theme-toggle-button {
+  background: #1c2d43;
+  color: #e2e8f0;
+  border: 1px solid #3a4e68;
+}
+
+[data-theme="dark"] .theme-toggle-button:hover {
+  background: #263d59;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-nav-links a {
+  border-color: #304158;
+}
+
+/* =========================================
+   DARK MODE - GENERAL SECTIONS
+========================================= */
+
+[data-theme="dark"] .public-layout .trust-section,
+[data-theme="dark"] .public-layout .features-section,
+[data-theme="dark"] .public-layout .operations-section,
+[data-theme="dark"] .public-layout .section-padding {
+  background: #0b1524;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .public-layout .section-title,
+[data-theme="dark"] .public-layout .section-heading h2 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .section-description,
+[data-theme="dark"] .public-layout .trust-text {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .section-eyebrow {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .public-layout .section-view-link {
+  color: #8bbaff;
+}
+
+[data-theme="dark"] .public-layout .section-view-link:hover {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .public-layout .trust-item {
+  color: #cbd5e1;
+}
+
+/* =========================================
+   DARK MODE - HERO
+========================================= */
+
+[data-theme="dark"] .public-layout .hero-section {
+  background: linear-gradient(135deg, #0b1729 0%, #132b49 100%);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .hero-content h1,
+[data-theme="dark"] .public-layout .hero-content h1 span {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .hero-content h1 span {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .public-layout .hero-content p {
+  color: #d2deeb;
+}
+
+[data-theme="dark"] .public-layout .hero-label {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.15);
+  color: #8de5dc;
+}
+
+[data-theme="dark"] .public-layout .hero-trust {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .public-layout .hero-section .btn-outline-custom {
+  color: #ffffff;
+  border-color: #8bbaff;
+}
+
+/* =========================================
+   DARK MODE - CARDS
+========================================= */
+
+[data-theme="dark"] .public-layout .feature-card,
+[data-theme="dark"] .public-layout .product-card,
+[data-theme="dark"] .public-layout .value-card,
+[data-theme="dark"] .public-layout .industry-solution-card,
+[data-theme="dark"] .public-layout .product-module-card,
+[data-theme="dark"] .public-layout .workflow-step-card,
+[data-theme="dark"] .public-layout .tracking-step-card,
+[data-theme="dark"] .public-layout .public-card,
+[data-theme="dark"] .public-layout .operations-main-card,
+[data-theme="dark"] .public-layout .mission-card,
+[data-theme="dark"] .public-layout .benefit-dashboard-card,
+[data-theme="dark"] .public-layout .solution-intro-card,
+[data-theme="dark"] .public-layout .capability-item,
+[data-theme="dark"] .public-layout .solutions-advantage-item,
+[data-theme="dark"] .public-layout .contact-info-content,
+[data-theme="dark"] .public-layout .contact-form-card,
+[data-theme="dark"] .public-layout .contact-support-card,
+[data-theme="dark"] .public-layout .demo-form-card,
+[data-theme="dark"] .public-layout .public-form-card {
+  background: #17263a;
+  color: #e2e8f0;
+  border-color: #304158;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+[data-theme="dark"] .public-layout .feature-card h3,
+[data-theme="dark"] .public-layout .product-card h3,
+[data-theme="dark"] .public-layout .value-card h3,
+[data-theme="dark"] .public-layout .industry-solution-card h3,
+[data-theme="dark"] .public-layout .product-module-card h3,
+[data-theme="dark"] .public-layout .workflow-step-card strong,
+[data-theme="dark"] .public-layout .mission-card h3,
+[data-theme="dark"] .public-layout .solution-intro-card h3,
+[data-theme="dark"] .public-layout .contact-form-heading h3,
+[data-theme="dark"] .public-layout .contact-support-card h3 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .feature-card p,
+[data-theme="dark"] .public-layout .product-card p,
+[data-theme="dark"] .public-layout .value-card p,
+[data-theme="dark"] .public-layout .industry-solution-card p,
+[data-theme="dark"] .public-layout .product-module-card p,
+[data-theme="dark"] .public-layout .workflow-step-card p,
+[data-theme="dark"] .public-layout .mission-card p,
+[data-theme="dark"] .public-layout .solution-intro-card p,
+[data-theme="dark"] .public-layout .contact-support-card p {
+  color: #a7b5c8;
+}
+
+/* =========================================
+   DARK MODE - DASHBOARD PREVIEW
+========================================= */
+
+[data-theme="dark"] .public-layout .hero-dashboard-card,
+[data-theme="dark"] .public-layout .benefit-dashboard-card {
+  background: #17263a;
+  color: #e2e8f0;
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-layout .hero-dashboard-header h4,
+[data-theme="dark"] .public-layout .preview-chart-section h5,
+[data-theme="dark"] .public-layout .preview-stat strong,
+[data-theme="dark"] .public-layout .preview-shipment strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .hero-dashboard-header span,
+[data-theme="dark"] .public-layout .preview-stat span {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .preview-stat,
+[data-theme="dark"] .public-layout .operations-info-grid > div {
+  background: #20344c;
+}
+
+[data-theme="dark"] .public-layout .preview-chart {
+  border-color: #3a4e68;
+}
+
+[data-theme="dark"] .public-layout .preview-shipment {
+  border-color: #304158;
+  color: #dbeafe;
+}
+
+[data-theme="dark"] .public-layout .hero-floating-card,
+[data-theme="dark"] .public-layout .about-floating-card {
+  background: #20344c;
+  color: #f1f5f9;
+  border-color: #3a4e68;
+}
+
+/* =========================================
+   DARK MODE - OPERATIONS AND VISUALS
+========================================= */
+
+[data-theme="dark"] .public-layout .operations-visual,
+[data-theme="dark"] .public-layout .about-visual,
+[data-theme="dark"] .public-layout .solutions-visual,
+[data-theme="dark"] .public-layout .product-benefits-visual {
+  background: linear-gradient(145deg, #14263b, #1b3449);
+}
+
+[data-theme="dark"] .public-layout .operations-info-grid strong,
+[data-theme="dark"] .public-layout .about-visual-main h3 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .operations-info-grid span,
+[data-theme="dark"] .public-layout .about-visual-main p {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .operations-progress {
+  background: #304158;
+}
+
+[data-theme="dark"] .public-layout .benefit-item,
+[data-theme="dark"] .public-layout .capability-item {
+  color: #dbe5f1;
+}
+
+/* =========================================
+   DARK MODE - PRODUCTS AND SOLUTIONS
+========================================= */
+
+[data-theme="dark"] .public-layout .product-module-top,
+[data-theme="dark"] .public-layout .demo-form-heading-icon {
+  background: #203d4a;
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .public-layout .product-module-features {
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-layout .product-module-features span {
+  color: #b8c7d9;
+}
+
+[data-theme="dark"] .public-layout .workflow-step-number {
+  background: #2879f6;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .product-highlight-card {
+  background: linear-gradient(135deg, #173b67, #102b4d);
+  color: #ffffff;
+}
+
+/* =========================================
+   DARK MODE - TRACKING
+========================================= */
+
+[data-theme="dark"] .public-layout .tracking-results-section,
+[data-theme="dark"] .public-layout .tracking-result-card,
+[data-theme="dark"] .public-layout .tracking-side-card,
+[data-theme="dark"] .public-layout .tracking-help-card,
+[data-theme="dark"] .public-layout .tracking-step-card {
+  background: #17263a;
+  color: #e2e8f0;
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-layout .shipment-overview-grid > div {
+  background: #20344c;
+}
+
+[data-theme="dark"] .public-layout .shipment-overview-grid span {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .shipment-overview-grid strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .tracking-timeline::before {
+  background: #3a4e68;
+}
+
+[data-theme="dark"] .public-layout .tracking-input-wrapper,
+[data-theme="dark"] .public-layout .tracking-search {
+  background: #17263a;
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-layout .tracking-input-wrapper input,
+[data-theme="dark"] .public-layout .tracking-search input {
+  background: transparent;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .tracking-input-wrapper input::placeholder,
+[data-theme="dark"] .public-layout .tracking-search input::placeholder {
+  color: #8495aa;
+}
+
+/* =========================================
+   DARK MODE - CONTACT AND DEMO FORMS
+========================================= */
+
+[data-theme="dark"] .public-layout .contact-form-card label,
+[data-theme="dark"] .public-layout .demo-form-card label {
+  color: #dbe5f1;
+}
+
+[data-theme="dark"] .public-layout .contact-form-card input,
+[data-theme="dark"] .public-layout .contact-form-card textarea,
+[data-theme="dark"] .public-layout .contact-form-card select,
+[data-theme="dark"] .public-layout .demo-form-card input,
+[data-theme="dark"] .public-layout .demo-form-card textarea,
+[data-theme="dark"] .public-layout .demo-form-card select {
+  background: #0f1c2d;
+  color: #f1f5f9;
+  border-color: #3a4e68;
+}
+
+[data-theme="dark"] .public-layout .contact-form-card input::placeholder,
+[data-theme="dark"] .public-layout .contact-form-card textarea::placeholder,
+[data-theme="dark"] .public-layout .demo-form-card input::placeholder,
+[data-theme="dark"] .public-layout .demo-form-card textarea::placeholder {
+  color: #8495aa;
+}
+
+[data-theme="dark"] .public-layout .contact-form-card input:focus,
+[data-theme="dark"] .public-layout .contact-form-card textarea:focus,
+[data-theme="dark"] .public-layout .contact-form-card select:focus,
+[data-theme="dark"] .public-layout .demo-form-card input:focus,
+[data-theme="dark"] .public-layout .demo-form-card textarea:focus,
+[data-theme="dark"] .public-layout .demo-form-card select:focus {
+  border-color: #42cfc2;
+  box-shadow: 0 0 0 3px rgba(66, 207, 194, 0.12);
+}
+
+[data-theme="dark"] .public-layout .demo-form-heading,
+[data-theme="dark"] .public-layout .demo-form-section {
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-layout .demo-form-heading h3,
+[data-theme="dark"] .public-layout .demo-form-section-heading h5 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .demo-form-heading p,
+[data-theme="dark"] .public-layout .demo-form-hint,
+[data-theme="dark"] .public-layout .demo-form-footer,
+[data-theme="dark"] .public-layout .contact-form-footer {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .demo-product-option {
+  background: #20344c;
+  border-color: #3a4e68;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .public-layout .demo-product-option:has(input:checked) {
+  background: #183c43;
+  border-color: #42cfc2;
+}
+
+[data-theme="dark"] .public-layout .demo-custom-checkbox {
+  border-color: #60748c;
+}
+
+[data-theme="dark"] .public-layout .contact-info-note {
+  background: #20344c;
+  color: #b8c7d9;
+}
+
+/* =========================================
+   DARK MODE - DEMO INFO PANEL
+========================================= */
+
+[data-theme="dark"] .public-layout .demo-info-panel {
+  background: linear-gradient(145deg, #102b4d, #172f4d);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .demo-info-panel h2,
+[data-theme="dark"] .public-layout .demo-info-item strong {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .demo-info-panel > p,
+[data-theme="dark"] .public-layout .demo-info-item span,
+[data-theme="dark"] .public-layout .demo-info-footer {
+  color: rgba(255,255,255,0.75);
+}
+
+/* =========================================
+   DARK MODE - AUTHENTICATION
+========================================= */
+
+[data-theme="dark"] .auth-page {
+  background: #0b1524;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .auth-form-panel {
+  background: #0b1524;
+}
+
+[data-theme="dark"] .auth-form-container {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .auth-heading h2 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .auth-heading p,
+[data-theme="dark"] .auth-security-note,
+[data-theme="dark"] .auth-field-hint,
+[data-theme="dark"] .auth-terms-checkbox {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .auth-form-group > label,
+[data-theme="dark"] .auth-label-row label,
+[data-theme="dark"] .register-section-heading h5 {
+  color: #dbe5f1;
+}
+
+[data-theme="dark"] .auth-input-wrapper {
+  background: #17263a;
+  border-color: #3a4e68;
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .auth-input-wrapper input {
+  background: transparent;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .auth-input-wrapper input::placeholder {
+  color: #8495aa;
+}
+
+[data-theme="dark"] .auth-password-toggle {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .auth-password-toggle:hover {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .auth-secondary-button {
+  background: #17263a;
+  border-color: #3a4e68;
+  color: #dbeafe;
+}
+
+[data-theme="dark"] .auth-secondary-button:hover {
+  background: #20344c;
+  border-color: #42cfc2;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .auth-divider {
+  color: #8495aa;
+}
+
+[data-theme="dark"] .auth-divider::before,
+[data-theme="dark"] .auth-divider::after,
+[data-theme="dark"] .register-form-section {
+  background: #304158;
+  border-color: #304158;
+}
+
+[data-theme="dark"] .auth-back-link a {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .auth-back-link a:hover {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .auth-mobile-brand .auth-brand-logo {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .auth-submit-button {
+  background: #2879f6;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .auth-submit-button:hover {
+  background: #1d65d8;
+}
+
+/* =========================================
+   DARK MODE - PAGE BANNER
+========================================= */
+
+[data-theme="dark"] .public-layout .page-banner {
+  background: linear-gradient(120deg, #0b1729, #173b67);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .page-banner h1 {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .page-banner p {
+  color: #d2deeb;
+}
+
+/* =========================================
+   DARK MODE - CTA
+========================================= */
+
+[data-theme="dark"] .public-layout .cta-section {
+  background: linear-gradient(135deg, #102541 0%, #173c68 100%);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .cta-content h2,
+[data-theme="dark"] .public-layout .cta-content p {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .cta-label {
+  color: #72d8d0;
+}
+
+/* =========================================
+   DARK MODE - STATS
+========================================= */
+
+[data-theme="dark"] .public-layout .stats-section {
+  background: linear-gradient(120deg, #102b4d, #173b67);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .stats-section h2,
+[data-theme="dark"] .public-layout .stats-section strong {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .stats-section p,
+[data-theme="dark"] .public-layout .stats-section span {
+  color: #cbd8e8;
+}
+
+/* =========================================
+   DARK MODE - FOOTER
+========================================= */
+
+[data-theme="dark"] .public-layout .public-footer {
+  background: #080f1b;
+  color: #cbd5e1;
+  border-top: 1px solid #304158;
+}
+
+[data-theme="dark"] .public-layout .public-footer h4,
+[data-theme="dark"] .public-layout .public-footer h5,
+[data-theme="dark"] .public-layout .footer-brand {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .public-layout .footer-description,
+[data-theme="dark"] .public-layout .footer-bottom {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .public-footer a,
+[data-theme="dark"] .public-layout .footer-column a {
+  color: #b8c7d9;
+}
+
+[data-theme="dark"] .public-layout .public-footer a:hover,
+[data-theme="dark"] .public-layout .footer-column a:hover {
+  color: #42cfc2;
+}
+
+[data-theme="dark"] .public-layout .footer-bottom {
+  border-color: #304158;
+}
+
+/* =========================================
+   DARK MODE - GENERAL TEXT AND LINKS
+   Keep before component-specific overrides.
+========================================= */
+
+[data-theme="dark"] .public-layout p {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout a:not(.btn):not(.brand-logo) {
+  color: #8bbaff;
+}
+
+[data-theme="dark"] .public-layout .hero-section a,
+[data-theme="dark"] .public-layout .page-banner a,
+[data-theme="dark"] .public-layout .demo-banner a {
+  color: #ffffff;
+}
+
+/* =========================================
    RESPONSIVE DESIGN
-========================================================= */
+========================================= */
 
 @media (max-width: 1199px) {
   .auth-brand-panel {
@@ -2344,6 +2829,19 @@
 }
 
 @media (max-width: 991px) {
+  .public-nav-links {
+    gap: 16px;
+  }
+
+  .hero-section {
+    padding: 75px 0;
+  }
+
+  .hero-visual {
+    min-height: 280px;
+    margin-top: 35px;
+  }
+
   .section-padding {
     padding: 65px 0;
   }
@@ -2385,6 +2883,72 @@
 
   .hero-floating-card {
     right: 5px;
+  }
+}
+
+@media (max-width: 768px) {
+  .public-navbar-inner {
+    flex-wrap: wrap;
+    padding: 15px 0;
+  }
+
+  .mobile-menu-button {
+    display: block;
+  }
+
+  .public-nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 10px 0;
+  }
+
+  .public-nav-links.open {
+    display: flex;
+  }
+
+  .public-nav-links a {
+    width: 100%;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .public-nav-actions {
+    margin-left: auto;
+  }
+
+  .hero-section {
+    padding: 65px 0;
+  }
+
+  .hero-content h1 {
+    letter-spacing: -1px;
+  }
+
+  .hero-content p {
+    font-size: 15px;
+  }
+
+  .page-banner h1 {
+    font-size: 30px;
+  }
+
+  .public-form-card {
+    padding: 22px;
+  }
+
+  .tracking-search {
+    flex-direction: column;
+  }
+
+  .tracking-search button {
+    width: 100%;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
   }
 }
 
@@ -2492,6 +3056,28 @@
 }
 
 @media (max-width: 575px) {
+  .brand-logo {
+    font-size: 19px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .public-nav-actions {
+    width: 100%;
+  }
+
+  .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hero-actions a {
+    width: 100%;
+  }
+
   .auth-form-panel {
     padding: 30px 18px;
   }
@@ -2545,3 +3131,56 @@
   }
 }
 
+/* =========================================
+   FIX: HOME PAGE OPERATIONS OVERVIEW
+   LIGHT AND DARK MODE
+========================================= */
+
+/* Light mode */
+.public-layout .hero-dashboard-card {
+  background: var(--public-white);
+  color: var(--public-primary-dark);
+}
+
+.public-layout .hero-dashboard-header h5 {
+  color: var(--public-primary-dark);
+}
+
+.public-layout .hero-dashboard-header > div > span {
+  color: var(--public-muted);
+}
+
+.public-layout .preview-stat {
+  background: var(--public-bg);
+}
+
+.public-layout .preview-stat > span,
+.public-layout .preview-stat small {
+  color: var(--public-muted);
+}
+
+.public-layout .preview-stat strong {
+  color: var(--public-primary-dark);
+}
+
+/* Dark mode */
+[data-theme="dark"] .public-layout .hero-dashboard-card {
+  background: #17263a;
+  color: #e2e8f0;
+  border-color: #304158;
+}
+
+[data-theme="dark"] .public-layout .hero-dashboard-header h5,
+[data-theme="dark"] .public-layout .preview-stat strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .public-layout .hero-dashboard-header > div > span,
+[data-theme="dark"] .public-layout .preview-stat > span,
+[data-theme="dark"] .public-layout .preview-stat small {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .public-layout .preview-stat {
+  background: #20344c;
+}

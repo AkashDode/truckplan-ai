@@ -127,8 +127,8 @@ function DashboardLayout() {
   };
 
   const handleLogout = () => {
-    logout();
     setProfileOpen(false);
+    logout();
   };
 
   const getInitials = () => {
@@ -160,6 +160,7 @@ function DashboardLayout() {
           sidebarOpen ? "sidebar-open" : ""
         }`}
       >
+        {/* Sidebar Header */}
         <div className="sidebar-header">
           <Link
             to="/dashboard"
@@ -186,17 +187,24 @@ function DashboardLayout() {
           </button>
         </div>
 
+        {/* Company Workspace */}
         <div className="sidebar-company">
           <div className="company-avatar">
             <Building2 size={19} />
           </div>
 
           <div className="company-info">
-            <span className="company-label">WORKSPACE</span>
-            <strong>{user?.companyName || "My Company"}</strong>
+            <span className="sidebar-company-label">
+              WORKSPACE
+            </span>
+
+            <strong className="sidebar-company-name">
+              {user?.companyName || "My Company"}
+            </strong>
           </div>
         </div>
 
+        {/* Sidebar Navigation */}
         <nav className="sidebar-navigation">
           {navigationGroups.map((group) => (
             <div className="sidebar-group" key={group.title}>
@@ -233,6 +241,7 @@ function DashboardLayout() {
           ))}
         </nav>
 
+        {/* Sidebar Footer */}
         <div className="sidebar-footer">
           <div className="sidebar-help-card">
             <strong>Need assistance?</strong>
@@ -244,7 +253,7 @@ function DashboardLayout() {
         </div>
       </aside>
 
-      {/* Main application area */}
+      {/* Main Application Area */}
       <div className="dashboard-main">
         {/* Topbar */}
         <header className="dashboard-topbar">
@@ -270,7 +279,7 @@ function DashboardLayout() {
           </div>
 
           <div className="topbar-right">
-            {/* Dark mode toggle */}
+            {/* Dark Mode Toggle */}
             <button
               type="button"
               className="topbar-icon-button theme-toggle-button"
@@ -313,6 +322,7 @@ function DashboardLayout() {
                   setProfileOpen((open) => !open)
                 }
                 aria-expanded={profileOpen}
+                aria-label="Open account menu"
               >
                 <span className="profile-avatar">
                   {getInitials()}
@@ -364,7 +374,7 @@ function DashboardLayout() {
           </div>
         </header>
 
-        {/* Dashboard page content */}
+        {/* Dashboard Page Content */}
         <main className="dashboard-content">
           <Outlet />
         </main>

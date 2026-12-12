@@ -1,10 +1,17 @@
+
 /* =========================================
    TRUCKPLAN AI - GLOBAL DESIGN SYSTEM
 ========================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
+/* =========================================
+   LIGHT THEME VARIABLES
+========================================= */
+
 :root {
+  color-scheme: light;
+
   --primary: #173b67;
   --primary-dark: #102b4d;
   --primary-light: #eaf1f8;
@@ -15,6 +22,7 @@
 
   --background: #f5f7fb;
   --surface: #ffffff;
+  --surface-hover: #f8fbff;
 
   --text-primary: #172b45;
   --text-secondary: #64748b;
@@ -40,6 +48,10 @@
   --topbar-height: 72px;
 }
 
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
 * {
   margin: 0;
   padding: 0;
@@ -57,6 +69,7 @@ body {
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 button,
@@ -109,6 +122,11 @@ h2 {
 
 h3 {
   font-size: 1.35rem;
+}
+
+::selection {
+  background: rgba(19, 168, 158, 0.2);
+  color: var(--text-primary);
 }
 
 /* =========================================
@@ -201,6 +219,10 @@ h3 {
   border-color: #ffdada;
 }
 
+.btn-danger-custom:hover {
+  background: #ffe1e1;
+}
+
 /* =========================================
    CARDS
 ========================================= */
@@ -211,6 +233,7 @@ h3 {
   border-radius: var(--radius-lg);
   padding: 24px;
   box-shadow: var(--shadow-sm);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .card-custom:hover {
@@ -221,6 +244,7 @@ h3 {
   font-size: 17px;
   font-weight: 700;
   margin-bottom: 8px;
+  color: var(--text-primary);
 }
 
 .card-description {
@@ -248,9 +272,9 @@ h3 {
   border: 1px solid var(--border);
   border-radius: 9px;
   outline: none;
-  background: white;
+  background: var(--surface);
   color: var(--text-primary);
-  transition: border 0.2s, box-shadow 0.2s;
+  transition: border 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
 .form-control-custom:focus {
@@ -260,6 +284,23 @@ h3 {
 
 .form-control-custom::placeholder {
   color: var(--text-muted);
+}
+
+input,
+select,
+textarea {
+  color: var(--text-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline-color: var(--secondary);
 }
 
 /* =========================================
@@ -302,7 +343,7 @@ h3 {
 .table-container {
   width: 100%;
   overflow-x: auto;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
@@ -311,11 +352,12 @@ h3 {
   width: 100%;
   border-collapse: collapse;
   min-width: 700px;
+  color: var(--text-primary);
 }
 
 .table-custom th {
   padding: 15px 18px;
-  background: #f8fafc;
+  background: var(--background);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
@@ -330,7 +372,7 @@ h3 {
 }
 
 .table-custom tbody tr:hover {
-  background: #f8fbff;
+  background: var(--surface-hover);
 }
 
 /* =========================================
@@ -391,6 +433,361 @@ h3 {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* =========================================
+   DARK MODE - GLOBAL VARIABLES
+========================================= */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #6ea8ff;
+  --primary-dark: #2879f6;
+  --primary-light: #172b46;
+
+  --secondary: #35c6bb;
+  --secondary-dark: #13a89e;
+  --secondary-light: #123b3a;
+
+  --background: #0b1220;
+  --surface: #151f30;
+  --surface-hover: #1c2a3e;
+
+  --text-primary: #e8eef8;
+  --text-secondary: #a6b3c7;
+  --text-muted: #8291a8;
+
+  --border: #29364a;
+
+  --success: #32c98b;
+  --warning: #f5b94c;
+  --danger: #ff7070;
+  --info: #65aaff;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================
+   DARK MODE - BASE ELEMENTS
+========================================= */
+
+[data-theme="dark"] body {
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6 {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] p {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] a {
+  color: inherit;
+}
+
+[data-theme="dark"] a:hover {
+  color: var(--secondary);
+}
+
+/* =========================================
+   DARK MODE - BUTTONS
+========================================= */
+
+[data-theme="dark"] .btn-primary-custom {
+  background: #2879f6;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-primary-custom:hover {
+  background: #1d65d4;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-secondary-custom {
+  background: #13a89e;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-secondary-custom:hover {
+  background: #0c817a;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-outline-custom {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .btn-outline-custom:hover {
+  background: var(--surface-hover);
+  border-color: var(--secondary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .btn-danger-custom {
+  background: #3b2028;
+  color: #ff9292;
+  border-color: #62313b;
+}
+
+[data-theme="dark"] .btn-danger-custom:hover {
+  background: #512832;
+}
+
+/* =========================================
+   DARK MODE - CARDS AND PANELS
+========================================= */
+
+[data-theme="dark"] .card-custom {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .card-custom:hover {
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .card-title {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .card-description {
+  color: var(--text-secondary);
+}
+
+/* =========================================
+   DARK MODE - FORMS
+========================================= */
+
+[data-theme="dark"] .form-label-custom {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .form-control-custom,
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #101a2a;
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .form-control-custom:focus,
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(53, 198, 187, 0.12);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder,
+[data-theme="dark"] .form-control-custom::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] option {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+/* =========================================
+   DARK MODE - TABLES
+========================================= */
+
+[data-theme="dark"] .table-container {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .table-custom {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .table-custom th {
+  background: #1c2a3e;
+  color: #cbd8eb;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .table-custom td {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .table-custom tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+/* Also supports regular HTML tables and Bootstrap tables. */
+
+[data-theme="dark"] table {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .table {
+  --bs-table-color: var(--text-primary);
+  --bs-table-bg: var(--surface);
+  --bs-table-border-color: var(--border);
+  --bs-table-hover-color: var(--text-primary);
+  --bs-table-hover-bg: var(--surface-hover);
+}
+
+[data-theme="dark"] .table > :not(caption) > * > * {
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+/* =========================================
+   DARK MODE - BADGES
+========================================= */
+
+[data-theme="dark"] .status-success {
+  background: #123b2d;
+  color: #55d99a;
+}
+
+[data-theme="dark"] .status-warning {
+  background: #46351d;
+  color: #f5c36a;
+}
+
+[data-theme="dark"] .status-danger {
+  background: #46242b;
+  color: #ff9292;
+}
+
+[data-theme="dark"] .status-info {
+  background: #193454;
+  color: #83bcff;
+}
+
+/* =========================================
+   DARK MODE - UTILITIES
+========================================= */
+
+[data-theme="dark"] .text-muted-custom {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .text-primary-custom {
+  color: var(--primary);
+}
+
+[data-theme="dark"] .text-secondary-custom {
+  color: var(--secondary);
+}
+
+[data-theme="dark"] .bg-light-custom {
+  background: var(--surface);
+}
+
+[data-theme="dark"] .shadow-custom {
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .divider-custom {
+  background: var(--border);
+}
+
+/* =========================================
+   DARK MODE - BOOTSTRAP SUPPORT
+========================================= */
+
+[data-theme="dark"] .bg-white {
+  background-color: var(--surface) !important;
+}
+
+[data-theme="dark"] .bg-light {
+  background-color: var(--background) !important;
+}
+
+[data-theme="dark"] .text-dark {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .text-muted {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .border,
+[data-theme="dark"] .border-top,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-start,
+[data-theme="dark"] .border-end {
+  border-color: var(--border) !important;
+}
+
+[data-theme="dark"] .dropdown-menu {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .dropdown-item {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .modal-content {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="dark"] .alert-light {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+/* =========================================
+   DARK MODE - ACCESSIBILITY
+========================================= */
+
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] ::selection {
+  background: rgba(53, 198, 187, 0.3);
+  color: #ffffff;
 }
 
 /* =========================================
