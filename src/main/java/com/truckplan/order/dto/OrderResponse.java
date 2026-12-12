@@ -1,3 +1,4 @@
+
 package com.truckplan.order.dto;
 
 import com.truckplan.order.entity.Order;
@@ -18,6 +19,8 @@ public record OrderResponse(
         BigDecimal freightRate,
         LocalDate pickupDate,
         LocalDate deliveryDate,
+        String originAddress,
+        String destinationAddress,
         String specialInstructions,
         LocalDateTime createdAt
 ) {
@@ -36,6 +39,8 @@ public record OrderResponse(
                 order.getFreightRate(),
                 order.getPickupDate(),
                 order.getDeliveryDate(),
+                order.getOriginAddress(),
+                order.getDestinationAddress(),
                 order.getSpecialInstructions(),
                 order.getCreatedAt()
         );

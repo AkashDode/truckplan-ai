@@ -1,3 +1,4 @@
+
 package com.truckplan.dispatch.service;
 
 import com.truckplan.company.entity.Company;
@@ -9,6 +10,7 @@ import com.truckplan.driver.entity.Driver;
 import com.truckplan.driver.repository.DriverRepository;
 import com.truckplan.order.entity.Order;
 import com.truckplan.order.repository.OrderRepository;
+import com.truckplan.shipment.service.ShipmentService;
 import com.truckplan.trailer.entity.Trailer;
 import com.truckplan.trailer.repository.TrailerRepository;
 import com.truckplan.truck.entity.Truck;
@@ -35,6 +37,7 @@ public class DispatchService {
     private final TrailerRepository trailerRepository;
     private final DriverRepository driverRepository;
     private final UserRepository userRepository;
+    private final ShipmentService shipmentService;
 
     private static final List<String> ACTIVE_STATUSES = List.of(
             "PENDING",
@@ -61,7 +64,8 @@ public class DispatchService {
             TruckRepository truckRepository,
             TrailerRepository trailerRepository,
             DriverRepository driverRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            ShipmentService shipmentService
     ) {
         this.dispatchRepository = dispatchRepository;
         this.orderRepository = orderRepository;
@@ -69,6 +73,7 @@ public class DispatchService {
         this.trailerRepository = trailerRepository;
         this.driverRepository = driverRepository;
         this.userRepository = userRepository;
+        this.shipmentService = shipmentService;
     }
 
     private Company getCompany(String username) {
@@ -114,6 +119,10 @@ public class DispatchService {
         );
     }
 
+    // --------------------------------------------------
+    // CREATE DISPATCH + AUTOMATIC SHIPMENT CREATION
+    // --------------------------------------------------
+
     public DispatchResponse createDispatch(
             DispatchRequest request,
             String username
@@ -122,14 +131,28 @@ public class DispatchService {
         Company company = getCompany(username);
         validateRequest(request);
 
+        // Lock the order first to serialize dispatch creation
+        // requests for the same order.
         Order order = orderRepository
-                .findByIdAndCompany_Id(request.getOrderId(), company.getId())
+                .findByIdAndCompany_IdForUpdate(
+                        request.getOrderId(),
+                        company.getId()
+                )
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Order not found"
                 ));
 
-        // Always acquire resource locks in the same order.
+        validatePendingOrder(order);
+
+        // Prevent the same order from having multiple active dispatches.
+        validateNoActiveDispatchForOrder(
+                order,
+                company.getId(),
+                null
+        );
+
+        // Always acquire resource locks after locking the order.
         Truck truck = truckRepository
                 .findByIdAndCompany_IdForUpdate(
                         request.getTruckId(),
@@ -169,6 +192,7 @@ public class DispatchService {
 
         if (trailer != null) {
             validateAvailable(trailer.getStatus(), "Trailer");
+            validateTrailerCapacity(order, trailer);
         }
 
         validateNoActiveAssignment(truck, trailer, driver, null);
@@ -187,10 +211,18 @@ public class DispatchService {
 
         reserveResources(truck, trailer, driver);
 
-        return DispatchResponse.from(
-                dispatchRepository.save(dispatch)
-        );
+        // Save dispatch first to generate its database ID.
+        Dispatch savedDispatch = dispatchRepository.saveAndFlush(dispatch);
+
+        // Automatically create shipment and tracking number.
+        shipmentService.createShipmentForDispatch(savedDispatch);
+
+        return DispatchResponse.from(savedDispatch);
     }
+
+    // --------------------------------------------------
+    // UPDATE DISPATCH + SYNCHRONIZE SHIPMENT
+    // --------------------------------------------------
 
     public DispatchResponse updateDispatch(
             Long dispatchId,
@@ -210,12 +242,25 @@ public class DispatchService {
             );
         }
 
+        // Lock the target order before checking duplicate assignments.
         Order order = orderRepository
-                .findByIdAndCompany_Id(request.getOrderId(), company.getId())
+                .findByIdAndCompany_IdForUpdate(
+                        request.getOrderId(),
+                        company.getId()
+                )
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Order not found"
                 ));
+
+        validatePendingOrder(order);
+
+        // Exclude this dispatch so it can retain its current order.
+        validateNoActiveDispatchForOrder(
+                order,
+                company.getId(),
+                dispatchId
+        );
 
         Truck oldTruck = dispatch.getTruck();
         Trailer oldTrailer = dispatch.getTrailer();
@@ -256,23 +301,36 @@ public class DispatchService {
                 ));
 
         boolean sameTruck = oldTruck.getId().equals(truck.getId());
+
         boolean sameDriver = oldDriver.getId().equals(driver.getId());
+
         boolean sameTrailer = oldTrailer != null
                 && trailer != null
                 && oldTrailer.getId().equals(trailer.getId());
 
         validateResourceForUpdate(
-                truck.getStatus(), "IN_USE", sameTruck, "Truck"
+                truck.getStatus(),
+                "IN_USE",
+                sameTruck,
+                "Truck"
         );
 
         validateResourceForUpdate(
-                driver.getStatus(), "ON_DUTY", sameDriver, "Driver"
+                driver.getStatus(),
+                "ON_DUTY",
+                sameDriver,
+                "Driver"
         );
 
         if (trailer != null) {
             validateResourceForUpdate(
-                    trailer.getStatus(), "IN_USE", sameTrailer, "Trailer"
+                    trailer.getStatus(),
+                    "IN_USE",
+                    sameTrailer,
+                    "Trailer"
             );
+
+            validateTrailerCapacity(order, trailer);
         }
 
         validateNoActiveAssignment(truck, trailer, driver, dispatchId);
@@ -300,10 +358,17 @@ public class DispatchService {
         dispatch.setFreightRate(request.getFreightRate());
         dispatch.setPlannedMileage(request.getPlannedMileage());
 
-        return DispatchResponse.from(
-                dispatchRepository.save(dispatch)
-        );
+        Dispatch savedDispatch = dispatchRepository.saveAndFlush(dispatch);
+
+        // Keep existing shipment linked to the updated order.
+        shipmentService.updateShipmentOrder(savedDispatch);
+
+        return DispatchResponse.from(savedDispatch);
     }
+
+    // --------------------------------------------------
+    // UPDATE DISPATCH STATUS + TRACKING STATUS
+    // --------------------------------------------------
 
     public DispatchResponse updateDispatchStatus(
             Long dispatchId,
@@ -312,6 +377,7 @@ public class DispatchService {
     ) {
 
         Company company = getCompany(username);
+
         Dispatch dispatch = findDispatch(dispatchId, company.getId());
 
         if (status == null || status.isBlank()) {
@@ -374,6 +440,7 @@ public class DispatchService {
                 ));
 
         if (TERMINAL_STATUSES.contains(normalizedStatus)) {
+
             releaseTruck(truck, dispatchId);
 
             if (trailer != null) {
@@ -383,21 +450,34 @@ public class DispatchService {
             releaseDriver(driver, dispatchId);
 
         } else {
+
             validateNoActiveAssignment(
-                    truck, trailer, driver, dispatchId
+                    truck,
+                    trailer,
+                    driver,
+                    dispatchId
             );
 
             validateResourceForUpdate(
-                    truck.getStatus(), "IN_USE", true, "Truck"
+                    truck.getStatus(),
+                    "IN_USE",
+                    true,
+                    "Truck"
             );
 
             validateResourceForUpdate(
-                    driver.getStatus(), "ON_DUTY", true, "Driver"
+                    driver.getStatus(),
+                    "ON_DUTY",
+                    true,
+                    "Driver"
             );
 
             if (trailer != null) {
                 validateResourceForUpdate(
-                        trailer.getStatus(), "IN_USE", true, "Trailer"
+                        trailer.getStatus(),
+                        "IN_USE",
+                        true,
+                        "Trailer"
                 );
             }
 
@@ -406,15 +486,34 @@ public class DispatchService {
 
         dispatch.setStatus(normalizedStatus);
 
-        return DispatchResponse.from(
-                dispatchRepository.save(dispatch)
+        Dispatch savedDispatch = dispatchRepository.saveAndFlush(dispatch);
+
+        // Synchronize shipment status and create tracking event.
+        shipmentService.synchronizeDispatchStatus(
+                savedDispatch,
+                normalizedStatus
         );
+
+        return DispatchResponse.from(savedDispatch);
     }
+
+    // --------------------------------------------------
+    // DELETE DISPATCH
+    // --------------------------------------------------
 
     public void deleteDispatch(Long dispatchId, String username) {
 
         Company company = getCompany(username);
+
         Dispatch dispatch = findDispatch(dispatchId, company.getId());
+
+        // Preserve shipment and tracking history.
+        if (shipmentService.hasShipmentForDispatch(dispatchId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Dispatch cannot be deleted because a shipment and tracking history exist"
+            );
+        }
 
         Truck truck = truckRepository
                 .findByIdAndCompany_IdForUpdate(
@@ -461,6 +560,92 @@ public class DispatchService {
         dispatchRepository.delete(dispatch);
     }
 
+    // --------------------------------------------------
+    // VALIDATION AND RESOURCE MANAGEMENT
+    // --------------------------------------------------
+
+    private void validatePendingOrder(Order order) {
+
+        if (order.getStatus() == null
+                || !"PENDING".equalsIgnoreCase(order.getStatus())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending orders can be dispatched"
+            );
+        }
+    }
+
+    private void validateNoActiveDispatchForOrder(
+            Order order,
+            Long companyId,
+            Long excludedDispatchId
+    ) {
+
+        List<Dispatch> activeDispatches;
+
+        if (excludedDispatchId == null) {
+
+            activeDispatches = dispatchRepository
+                    .findActiveByCompanyAndOrderForUpdate(
+                            companyId,
+                            order.getId(),
+                            ACTIVE_STATUSES
+                    );
+
+        } else {
+
+            activeDispatches = dispatchRepository
+                    .findOtherActiveByCompanyAndOrderForUpdate(
+                            companyId,
+                            order.getId(),
+                            ACTIVE_STATUSES,
+                            excludedDispatchId
+                    );
+        }
+
+        if (!activeDispatches.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This order already has an active dispatch"
+            );
+        }
+    }
+
+    private void validateTrailerCapacity(Order order, Trailer trailer) {
+
+        BigDecimal freightWeight = order.getFreightWeight();
+        BigDecimal trailerCapacity = trailer.getCapacity();
+
+        if (freightWeight == null
+                || freightWeight.compareTo(BigDecimal.ZERO) <= 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Order freight weight must be greater than zero"
+            );
+        }
+
+        if (trailerCapacity == null
+                || trailerCapacity.compareTo(BigDecimal.ZERO) <= 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Trailer capacity is missing or invalid"
+            );
+        }
+
+        if (trailerCapacity.compareTo(freightWeight) < 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Trailer capacity (" + trailerCapacity
+                            + " lb) is insufficient for order weight ("
+                            + freightWeight + " lb)"
+            );
+        }
+    }
+
     private void validateNoActiveAssignment(
             Truck truck,
             Trailer trailer,
@@ -470,10 +655,13 @@ public class DispatchService {
 
         boolean truckAssigned = excludedDispatchId == null
                 ? dispatchRepository.existsByTruck_IdAndStatusIn(
-                        truck.getId(), ACTIVE_STATUSES
+                        truck.getId(),
+                        ACTIVE_STATUSES
                 )
                 : dispatchRepository.existsByTruck_IdAndStatusInAndIdNot(
-                        truck.getId(), ACTIVE_STATUSES, excludedDispatchId
+                        truck.getId(),
+                        ACTIVE_STATUSES,
+                        excludedDispatchId
                 );
 
         if (truckAssigned) {
@@ -482,10 +670,13 @@ public class DispatchService {
 
         boolean driverAssigned = excludedDispatchId == null
                 ? dispatchRepository.existsByDriver_IdAndStatusIn(
-                        driver.getId(), ACTIVE_STATUSES
+                        driver.getId(),
+                        ACTIVE_STATUSES
                 )
                 : dispatchRepository.existsByDriver_IdAndStatusInAndIdNot(
-                        driver.getId(), ACTIVE_STATUSES, excludedDispatchId
+                        driver.getId(),
+                        ACTIVE_STATUSES,
+                        excludedDispatchId
                 );
 
         if (driverAssigned) {
@@ -493,12 +684,16 @@ public class DispatchService {
         }
 
         if (trailer != null) {
+
             boolean trailerAssigned = excludedDispatchId == null
                     ? dispatchRepository.existsByTrailer_IdAndStatusIn(
-                            trailer.getId(), ACTIVE_STATUSES
+                            trailer.getId(),
+                            ACTIVE_STATUSES
                     )
                     : dispatchRepository.existsByTrailer_IdAndStatusInAndIdNot(
-                            trailer.getId(), ACTIVE_STATUSES, excludedDispatchId
+                            trailer.getId(),
+                            ACTIVE_STATUSES,
+                            excludedDispatchId
                     );
 
             if (trailerAssigned) {
@@ -515,13 +710,17 @@ public class DispatchService {
     ) {
 
         if (alreadyAssignedToThisDispatch) {
+
             if (!"AVAILABLE".equalsIgnoreCase(currentStatus)
                     && !reservedStatus.equalsIgnoreCase(currentStatus)) {
+
                 throw resourceConflict(
                         resourceName + " status has changed independently"
                 );
             }
+
         } else {
+
             validateAvailable(currentStatus, resourceName);
         }
     }
@@ -544,12 +743,15 @@ public class DispatchService {
 
         boolean usedElsewhere =
                 dispatchRepository.existsByTruck_IdAndStatusInAndIdNot(
-                        truck.getId(), ACTIVE_STATUSES, dispatchId
+                        truck.getId(),
+                        ACTIVE_STATUSES,
+                        dispatchId
                 );
 
         if (!usedElsewhere
                 && ("IN_USE".equalsIgnoreCase(truck.getStatus())
                 || "AVAILABLE".equalsIgnoreCase(truck.getStatus()))) {
+
             truck.setStatus("AVAILABLE");
         }
     }
@@ -558,12 +760,15 @@ public class DispatchService {
 
         boolean usedElsewhere =
                 dispatchRepository.existsByTrailer_IdAndStatusInAndIdNot(
-                        trailer.getId(), ACTIVE_STATUSES, dispatchId
+                        trailer.getId(),
+                        ACTIVE_STATUSES,
+                        dispatchId
                 );
 
         if (!usedElsewhere
                 && ("IN_USE".equalsIgnoreCase(trailer.getStatus())
                 || "AVAILABLE".equalsIgnoreCase(trailer.getStatus()))) {
+
             trailer.setStatus("AVAILABLE");
         }
     }
@@ -572,12 +777,15 @@ public class DispatchService {
 
         boolean usedElsewhere =
                 dispatchRepository.existsByDriver_IdAndStatusInAndIdNot(
-                        driver.getId(), ACTIVE_STATUSES, dispatchId
+                        driver.getId(),
+                        ACTIVE_STATUSES,
+                        dispatchId
                 );
 
         if (!usedElsewhere
                 && ("ON_DUTY".equalsIgnoreCase(driver.getStatus())
                 || "AVAILABLE".equalsIgnoreCase(driver.getStatus()))) {
+
             driver.setStatus("AVAILABLE");
         }
     }
@@ -585,6 +793,7 @@ public class DispatchService {
     private void validateAvailable(String status, String resourceName) {
 
         if (status == null || !"AVAILABLE".equalsIgnoreCase(status)) {
+
             throw resourceConflict(
                     resourceName + " is not available for dispatch"
             );

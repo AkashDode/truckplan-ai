@@ -1,13 +1,14 @@
+
 import { useEffect, useState } from "react";
 import {
   Plus,
   Search,
   Users,
   RefreshCw,
-  X,
-  Eye,
+  Pencil,
 } from "lucide-react";
 import customerApi from "../../api/customerApi";
+import Modal from "../../components/common/Modal";
 
 const initialForm = {
   customerName: "",
@@ -20,11 +21,13 @@ const initialForm = {
 export default function CustomersPage() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(initialForm);
+  const [editingCustomerId, setEditingCustomerId] = useState(null);
+  const [form, setForm] = useState({ ...initialForm });
 
   const loadCustomers = async () => {
     try {
@@ -60,22 +63,60 @@ export default function CustomersPage() {
     }));
   };
 
+  const openCreateModal = () => {
+    setEditingCustomerId(null);
+    setForm({ ...initialForm });
+    setModalError("");
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    if (saving) return;
+
+    setShowForm(false);
+    setEditingCustomerId(null);
+    setForm({ ...initialForm });
+    setModalError("");
+  };
+
+  const handleEdit = (customer) => {
+    setEditingCustomerId(customer.id);
+
+    setForm({
+      customerName:
+        customer.customerName || customer.name || "",
+      contactPerson: customer.contactPerson || "",
+      email: customer.email || "",
+      phone: customer.phone || "",
+      address: customer.address || "",
+    });
+
+    setModalError("");
+    setShowForm(true);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
+    setModalError("");
 
     try {
       setSaving(true);
 
-      await customerApi.create(form);
+      if (editingCustomerId !== null) {
+        await customerApi.update(editingCustomerId, form);
+      } else {
+        await customerApi.create(form);
+      }
 
-      setForm(initialForm);
       setShowForm(false);
+      setEditingCustomerId(null);
+      setForm({ ...initialForm });
+
       await loadCustomers();
     } catch (err) {
-      setError(
+      setModalError(
         err.response?.data?.message ||
-          "Unable to create customer. Check the backend API fields."
+          "Unable to save customer. Check the customer API."
       );
     } finally {
       setSaving(false);
@@ -91,47 +132,68 @@ export default function CustomersPage() {
       customer.contactPerson,
       customer.email,
       customer.phone,
-    ].some((value) => String(value ?? "").toLowerCase().includes(query));
+      customer.address,
+    ].some((value) =>
+      String(value ?? "").toLowerCase().includes(query)
+    );
   });
 
   return (
     <div className="dashboard-page">
+      {/* PAGE HEADER */}
       <div className="dashboard-page-header">
         <div>
-          <span className="page-eyebrow">CUSTOMER MANAGEMENT</span>
+          <span className="page-eyebrow">
+            CUSTOMER MANAGEMENT
+          </span>
+
           <h1>Customers</h1>
-          <p>Manage your customer directory and contact information.</p>
+
+          <p>
+            Manage your customer directory and contact information.
+          </p>
         </div>
 
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => setShowForm((previous) => !previous)}
+          onClick={openCreateModal}
         >
-          {showForm ? <X size={18} /> : <Plus size={18} />}
-          {showForm ? "Close Form" : "Add Customer"}
+          <Plus size={18} />
+          Add Customer
         </button>
       </div>
 
+      {/* PAGE ERROR */}
       {error && (
         <div className="alert alert-warning">
           {error}
         </div>
       )}
 
+      {/* ADD / EDIT CUSTOMER POPUP */}
       {showForm && (
-        <div className="dashboard-panel mb-4">
-          <div className="dashboard-panel-header">
-            <div>
-              <h3>Add New Customer</h3>
-              <p>Enter customer contact details.</p>
-            </div>
-          </div>
-
+        <Modal
+          title={
+            editingCustomerId !== null
+              ? "Edit Customer"
+              : "Add New Customer"
+          }
+          onClose={closeForm}
+        >
           <form onSubmit={handleSubmit}>
+            {modalError && (
+              <div className="alert alert-warning">
+                {modalError}
+              </div>
+            )}
+
             <div className="dashboard-form-grid">
               <div className="form-group">
-                <label htmlFor="customerName">Customer Name *</label>
+                <label htmlFor="customerName">
+                  Customer Name *
+                </label>
+
                 <input
                   id="customerName"
                   name="customerName"
@@ -144,7 +206,10 @@ export default function CustomersPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="contactPerson">Contact Person</label>
+                <label htmlFor="contactPerson">
+                  Contact Person
+                </label>
+
                 <input
                   id="contactPerson"
                   name="contactPerson"
@@ -156,9 +221,12 @@ export default function CustomersPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="customerEmail">
+                  Email
+                </label>
+
                 <input
-                  id="email"
+                  id="customerEmail"
                   name="email"
                   type="email"
                   className="form-control"
@@ -169,9 +237,12 @@ export default function CustomersPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="phone">Phone</label>
+                <label htmlFor="customerPhone">
+                  Phone
+                </label>
+
                 <input
-                  id="phone"
+                  id="customerPhone"
                   name="phone"
                   type="tel"
                   className="form-control"
@@ -182,9 +253,12 @@ export default function CustomersPage() {
               </div>
 
               <div className="form-group form-group-full">
-                <label htmlFor="address">Address</label>
+                <label htmlFor="customerAddress">
+                  Address
+                </label>
+
                 <textarea
-                  id="address"
+                  id="customerAddress"
                   name="address"
                   className="form-control"
                   rows="3"
@@ -199,7 +273,8 @@ export default function CustomersPage() {
               <button
                 type="button"
                 className="btn btn-outline-custom"
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -209,13 +284,18 @@ export default function CustomersPage() {
                 className="btn btn-primary-custom"
                 disabled={saving}
               >
-                {saving ? "Saving..." : "Save Customer"}
+                {saving
+                  ? "Saving..."
+                  : editingCustomerId !== null
+                    ? "Update Customer"
+                    : "Save Customer"}
               </button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
 
+      {/* CUSTOMER TABLE */}
       <div className="dashboard-panel">
         <div className="dashboard-panel-header">
           <div>
@@ -234,9 +314,11 @@ export default function CustomersPage() {
           </button>
         </div>
 
+        {/* SEARCH */}
         <div className="dashboard-toolbar">
           <div className="dashboard-search">
             <Search size={18} />
+
             <input
               type="search"
               placeholder="Search customers..."
@@ -246,6 +328,7 @@ export default function CustomersPage() {
           </div>
         </div>
 
+        {/* TABLE */}
         <div className="table-responsive">
           <table className="table dashboard-table align-middle">
             <thead>
@@ -270,7 +353,9 @@ export default function CustomersPage() {
                 <tr>
                   <td colSpan="6" className="text-center py-5">
                     <Users size={30} className="mb-2" />
-                    <p className="mb-0">No customers found.</p>
+                    <p className="mb-0">
+                      No customers found.
+                    </p>
                   </td>
                 </tr>
               ) : (
@@ -278,25 +363,31 @@ export default function CustomersPage() {
                   <tr key={customer.id}>
                     <td>
                       <strong>
-                        {customer.customerName || customer.name || "—"}
+                        {customer.customerName ||
+                          customer.name ||
+                          "—"}
                       </strong>
                     </td>
-                    <td>{customer.contactPerson || "—"}</td>
+
+                    <td>
+                      {customer.contactPerson || "—"}
+                    </td>
+
                     <td>{customer.email || "—"}</td>
+
                     <td>{customer.phone || "—"}</td>
+
                     <td>{customer.address || "—"}</td>
+
                     <td>
                       <button
                         type="button"
-                        className="btn btn-sm btn-light"
-                        title="View customer"
-                        onClick={() =>
-                          window.alert(
-                            `Customer: ${customer.customerName || customer.name || customer.id}`
-                          )
-                        }
+                        className="btn btn-sm btn-outline-custom"
+                        title="Edit customer"
+                        onClick={() => handleEdit(customer)}
                       >
-                        <Eye size={16} />
+                        <Pencil size={15} />
+                        Edit
                       </button>
                     </td>
                   </tr>

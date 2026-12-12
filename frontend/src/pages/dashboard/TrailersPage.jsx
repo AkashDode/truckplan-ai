@@ -5,11 +5,11 @@ import {
   Search,
   RefreshCw,
   Container,
-  X,
   Weight,
   Pencil,
 } from "lucide-react";
 import trailerApi from "../../api/trailerApi";
+import Modal from "../../components/common/Modal";
 
 const initialForm = {
   trailerNumber: "",
@@ -24,6 +24,7 @@ export default function TrailersPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingTrailerId, setEditingTrailerId] = useState(null);
@@ -63,10 +64,20 @@ export default function TrailersPage() {
     }));
   };
 
+  const openCreateModal = () => {
+    setEditingTrailerId(null);
+    setForm({ ...initialForm });
+    setModalError("");
+    setShowForm(true);
+  };
+
   const closeForm = () => {
+    if (saving) return;
+
     setShowForm(false);
     setEditingTrailerId(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
+    setModalError("");
   };
 
   const handleEdit = (trailer) => {
@@ -81,12 +92,13 @@ export default function TrailersPage() {
     });
 
     setError("");
+    setModalError("");
     setShowForm(true);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
+    setModalError("");
 
     try {
       setSaving(true);
@@ -102,10 +114,13 @@ export default function TrailersPage() {
         await trailerApi.create(payload);
       }
 
-      closeForm();
+      setShowForm(false);
+      setEditingTrailerId(null);
+      setForm({ ...initialForm });
+
       await loadTrailers();
     } catch (err) {
-      setError(
+      setModalError(
         err.response?.data?.message ||
           "Unable to save trailer. Verify the backend API fields."
       );
@@ -153,37 +168,31 @@ export default function TrailersPage() {
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => {
-            if (showForm) {
-              closeForm();
-            } else {
-              setEditingTrailerId(null);
-              setForm(initialForm);
-              setShowForm(true);
-            }
-          }}
+          onClick={openCreateModal}
         >
-          {showForm ? <X size={18} /> : <Plus size={18} />}
-          {showForm ? "Close Form" : "Add Trailer"}
+          <Plus size={18} />
+          Add Trailer
         </button>
       </div>
 
       {error && <div className="alert alert-warning">{error}</div>}
 
       {showForm && (
-        <div className="dashboard-panel mb-4">
-          <div className="dashboard-panel-header">
-            <div>
-              <h3>
-                {editingTrailerId !== null
-                  ? "Edit Trailer"
-                  : "Add New Trailer"}
-              </h3>
-              <p>Enter the trailer information below.</p>
-            </div>
-          </div>
-
+        <Modal
+          title={
+            editingTrailerId !== null
+              ? "Edit Trailer"
+              : "Add New Trailer"
+          }
+          onClose={closeForm}
+        >
           <form onSubmit={handleSubmit}>
+            {modalError && (
+              <div className="alert alert-warning">
+                {modalError}
+              </div>
+            )}
+
             <div className="dashboard-form-grid">
               <div className="form-group">
                 <label htmlFor="trailerNumber">Trailer Number *</label>
@@ -218,9 +227,9 @@ export default function TrailersPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="vin">VIN *</label>
+                <label htmlFor="trailerVin">VIN *</label>
                 <input
-                  id="vin"
+                  id="trailerVin"
                   name="vin"
                   className="form-control"
                   value={form.vin}
@@ -246,9 +255,9 @@ export default function TrailersPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="status">Status *</label>
+                <label htmlFor="trailerStatus">Status *</label>
                 <select
-                  id="status"
+                  id="trailerStatus"
                   name="status"
                   className="form-select"
                   value={form.status}
@@ -267,6 +276,7 @@ export default function TrailersPage() {
                 type="button"
                 className="btn btn-outline-custom"
                 onClick={closeForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -284,7 +294,7 @@ export default function TrailersPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
 
       <div className="dashboard-panel">

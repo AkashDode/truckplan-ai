@@ -1,3 +1,4 @@
+
 package com.truckplan.order.service;
 
 import com.truckplan.company.entity.Company;
@@ -62,6 +63,10 @@ public class OrderService {
         );
     }
 
+    // --------------------------------------------------
+    // CREATE ORDER
+    // --------------------------------------------------
+
     public OrderResponse createOrder(
             OrderRequest request,
             String username
@@ -70,6 +75,7 @@ public class OrderService {
         validateRequest(request);
 
         Company company = getCompany(username);
+
         Customer customer = findCustomer(
                 request.getCustomerId(),
                 company.getId()
@@ -87,6 +93,10 @@ public class OrderService {
         return OrderResponse.from(orderRepository.save(order));
     }
 
+    // --------------------------------------------------
+    // UPDATE ORDER
+    // --------------------------------------------------
+
     public OrderResponse updateOrder(
             Long orderId,
             OrderRequest request,
@@ -97,7 +107,11 @@ public class OrderService {
 
         Company company = getCompany(username);
 
-        Order order = findOrder(orderId, company.getId());
+        // Lock the order while its details are being changed.
+        Order order = findOrderForUpdate(
+                orderId,
+                company.getId()
+        );
 
         Customer customer = findCustomer(
                 request.getCustomerId(),
@@ -111,6 +125,10 @@ public class OrderService {
         return OrderResponse.from(orderRepository.save(order));
     }
 
+    // --------------------------------------------------
+    // UPDATE ORDER STATUS
+    // --------------------------------------------------
+
     public OrderResponse updateOrderStatus(
             Long orderId,
             String status,
@@ -118,7 +136,12 @@ public class OrderService {
     ) {
 
         Company company = getCompany(username);
-        Order order = findOrder(orderId, company.getId());
+
+        // Use the same database lock as dispatch creation.
+        Order order = findOrderForUpdate(
+                orderId,
+                company.getId()
+        );
 
         String normalizedStatus = clean(status);
 
@@ -136,14 +159,26 @@ public class OrderService {
         return OrderResponse.from(orderRepository.save(order));
     }
 
+    // --------------------------------------------------
+    // DELETE ORDER
+    // --------------------------------------------------
+
     public void deleteOrder(Long orderId, String username) {
 
         Company company = getCompany(username);
 
-        Order order = findOrder(orderId, company.getId());
+        // Lock before deletion to avoid concurrent modifications.
+        Order order = findOrderForUpdate(
+                orderId,
+                company.getId()
+        );
 
         orderRepository.delete(order);
     }
+
+    // --------------------------------------------------
+    // COMPANY
+    // --------------------------------------------------
 
     private Company getCompany(String username) {
 
@@ -167,10 +202,29 @@ public class OrderService {
         return company;
     }
 
+    // --------------------------------------------------
+    // ORDER LOOKUPS
+    // --------------------------------------------------
+
     private Order findOrder(Long orderId, Long companyId) {
 
         return orderRepository
                 .findByIdAndCompany_Id(orderId, companyId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Order not found"
+                        )
+                );
+    }
+
+    private Order findOrderForUpdate(Long orderId, Long companyId) {
+
+        return orderRepository
+                .findByIdAndCompany_IdForUpdate(
+                        orderId,
+                        companyId
+                )
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
@@ -198,6 +252,10 @@ public class OrderService {
                 );
     }
 
+    // --------------------------------------------------
+    // VALIDATION
+    // --------------------------------------------------
+
     private void validateRequest(OrderRequest request) {
 
         if (request == null) {
@@ -223,6 +281,7 @@ public class OrderService {
 
         if (request.getFreightWeight() == null
                 || request.getFreightWeight().compareTo(BigDecimal.ZERO) <= 0) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Freight weight must be greater than zero"
@@ -238,6 +297,7 @@ public class OrderService {
 
         if (request.getFreightRate() == null
                 || request.getFreightRate().compareTo(BigDecimal.ZERO) < 0) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Freight rate cannot be negative"
@@ -246,6 +306,7 @@ public class OrderService {
 
         if (request.getPickupDate() == null
                 || request.getDeliveryDate() == null) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Pickup date and delivery date are required"
@@ -258,7 +319,25 @@ public class OrderService {
                     "Delivery date cannot be earlier than pickup date"
             );
         }
+
+        if (clean(request.getOriginAddress()) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Pickup address is required"
+            );
+        }
+
+        if (clean(request.getDestinationAddress()) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Delivery address is required"
+            );
+        }
     }
+
+    // --------------------------------------------------
+    // APPLY ORDER REQUEST
+    // --------------------------------------------------
 
     private void applyRequest(Order order, OrderRequest request) {
 
@@ -266,12 +345,21 @@ public class OrderService {
         order.setFreightWeight(request.getFreightWeight());
         order.setQuantity(request.getQuantity());
         order.setFreightRate(request.getFreightRate());
+
         order.setPickupDate(request.getPickupDate());
         order.setDeliveryDate(request.getDeliveryDate());
+
+        order.setOriginAddress(clean(request.getOriginAddress()));
+        order.setDestinationAddress(clean(request.getDestinationAddress()));
+
         order.setSpecialInstructions(
                 clean(request.getSpecialInstructions())
         );
     }
+
+    // --------------------------------------------------
+    // ORDER NUMBER
+    // --------------------------------------------------
 
     private String generateOrderNumber() {
 
@@ -286,6 +374,10 @@ public class OrderService {
 
         return orderNumber;
     }
+
+    // --------------------------------------------------
+    // STRING CLEANUP
+    // --------------------------------------------------
 
     private String clean(String value) {
 

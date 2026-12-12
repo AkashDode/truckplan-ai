@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -8,6 +9,7 @@ import {
   MapPin,
   Truck,
 } from "lucide-react";
+
 import orderApi from "../../api/orderApi";
 import customerApi from "../../api/customerApi";
 
@@ -19,6 +21,8 @@ const initialForm = {
   freightRate: "",
   pickupDate: "",
   deliveryDate: "",
+  originAddress: "",
+  destinationAddress: "",
   specialInstructions: "",
 };
 
@@ -68,6 +72,16 @@ export default function CreateOrderPage() {
       return;
     }
 
+    if (!form.originAddress.trim()) {
+      setError("Please enter the pickup address.");
+      return;
+    }
+
+    if (!form.destinationAddress.trim()) {
+      setError("Please enter the delivery address.");
+      return;
+    }
+
     try {
       setSaving(true);
 
@@ -77,6 +91,8 @@ export default function CreateOrderPage() {
         freightWeight: Number(form.freightWeight),
         quantity: Number(form.quantity),
         freightRate: Number(form.freightRate),
+        originAddress: form.originAddress.trim(),
+        destinationAddress: form.destinationAddress.trim(),
       });
 
       navigate("/dashboard/orders");
@@ -92,6 +108,8 @@ export default function CreateOrderPage() {
 
   return (
     <div className="dashboard-page">
+
+      {/* Page Header */}
       <div className="dashboard-page-header">
         <div>
           <Link to="/dashboard/orders" className="back-link">
@@ -99,9 +117,15 @@ export default function CreateOrderPage() {
             Back to Orders
           </Link>
 
-          <span className="page-eyebrow">ORDER MANAGEMENT</span>
+          <span className="page-eyebrow">
+            ORDER MANAGEMENT
+          </span>
+
           <h1>Create New Order</h1>
-          <p>Enter freight details to create a new order.</p>
+
+          <p>
+            Enter freight details, pickup location and delivery location.
+          </p>
         </div>
       </div>
 
@@ -112,20 +136,30 @@ export default function CreateOrderPage() {
       )}
 
       <form onSubmit={handleSubmit}>
+
+        {/* Order Information */}
         <div className="dashboard-panel mb-4">
+
           <div className="dashboard-panel-header">
             <div>
               <h3>
                 <Package size={19} className="me-2" />
                 Order Information
               </h3>
-              <p>Basic information about this freight order.</p>
+
+              <p>
+                Basic information about this freight order.
+              </p>
             </div>
           </div>
 
           <div className="dashboard-form-grid">
+
             <div className="form-group">
-              <label htmlFor="customerId">Customer *</label>
+              <label htmlFor="customerId">
+                Customer *
+              </label>
+
               <select
                 id="customerId"
                 name="customerId"
@@ -136,12 +170,19 @@ export default function CreateOrderPage() {
                 disabled={loadingCustomers}
               >
                 <option value="">
-                  {loadingCustomers ? "Loading customers..." : "Select customer"}
+                  {loadingCustomers
+                    ? "Loading customers..."
+                    : "Select customer"}
                 </option>
 
                 {customers.map((customer) => (
-                  <option key={customer.id} value={customer.id}>
-                    {customer.customerName || customer.name || customer.companyName}
+                  <option
+                    key={customer.id}
+                    value={customer.id}
+                  >
+                    {customer.customerName ||
+                      customer.name ||
+                      customer.companyName}
                   </option>
                 ))}
               </select>
@@ -154,7 +195,10 @@ export default function CreateOrderPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="commodity">Commodity *</label>
+              <label htmlFor="commodity">
+                Commodity *
+              </label>
+
               <input
                 id="commodity"
                 name="commodity"
@@ -167,7 +211,10 @@ export default function CreateOrderPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="freightWeight">Freight Weight *</label>
+              <label htmlFor="freightWeight">
+                Freight Weight *
+              </label>
+
               <input
                 id="freightWeight"
                 name="freightWeight"
@@ -183,7 +230,10 @@ export default function CreateOrderPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="quantity">Quantity *</label>
+              <label htmlFor="quantity">
+                Quantity *
+              </label>
+
               <input
                 id="quantity"
                 name="quantity"
@@ -197,7 +247,10 @@ export default function CreateOrderPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="freightRate">Freight Rate *</label>
+              <label htmlFor="freightRate">
+                Freight Rate *
+              </label>
+
               <input
                 id="freightRate"
                 name="freightRate"
@@ -211,26 +264,93 @@ export default function CreateOrderPage() {
                 required
               />
             </div>
+
           </div>
         </div>
 
+        {/* Shipment Locations */}
         <div className="dashboard-panel mb-4">
+
+          <div className="dashboard-panel-header">
+            <div>
+              <h3>
+                <MapPin size={19} className="me-2" />
+                Shipment Locations
+              </h3>
+
+              <p>
+                Enter complete pickup and delivery addresses.
+              </p>
+            </div>
+          </div>
+
+          <div className="dashboard-form-grid">
+
+            <div className="form-group">
+              <label htmlFor="originAddress">
+                <MapPin size={15} className="me-1" />
+                Pickup Address *
+              </label>
+
+              <textarea
+                id="originAddress"
+                name="originAddress"
+                className="form-control"
+                rows="3"
+                placeholder="Street, city, state, ZIP/postal code, country"
+                value={form.originAddress}
+                onChange={handleChange}
+                required
+                maxLength={1000}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="destinationAddress">
+                <MapPin size={15} className="me-1" />
+                Delivery Address *
+              </label>
+
+              <textarea
+                id="destinationAddress"
+                name="destinationAddress"
+                className="form-control"
+                rows="3"
+                placeholder="Street, city, state, ZIP/postal code, country"
+                value={form.destinationAddress}
+                onChange={handleChange}
+                required
+                maxLength={1000}
+              />
+            </div>
+
+          </div>
+        </div>
+
+        {/* Shipment Schedule */}
+        <div className="dashboard-panel mb-4">
+
           <div className="dashboard-panel-header">
             <div>
               <h3>
                 <CalendarDays size={19} className="me-2" />
                 Shipment Schedule
               </h3>
-              <p>Set the expected pickup and delivery dates.</p>
+
+              <p>
+                Set the expected pickup and delivery dates.
+              </p>
             </div>
           </div>
 
           <div className="dashboard-form-grid">
+
             <div className="form-group">
               <label htmlFor="pickupDate">
                 <MapPin size={15} className="me-1" />
                 Pickup Date *
               </label>
+
               <input
                 id="pickupDate"
                 name="pickupDate"
@@ -247,6 +367,7 @@ export default function CreateOrderPage() {
                 <Truck size={15} className="me-1" />
                 Delivery Date *
               </label>
+
               <input
                 id="deliveryDate"
                 name="deliveryDate"
@@ -258,14 +379,20 @@ export default function CreateOrderPage() {
                 required
               />
             </div>
+
           </div>
         </div>
 
+        {/* Special Instructions */}
         <div className="dashboard-panel mb-4">
+
           <div className="dashboard-panel-header">
             <div>
               <h3>Special Instructions</h3>
-              <p>Include additional handling or delivery requirements.</p>
+
+              <p>
+                Include additional handling or delivery requirements.
+              </p>
             </div>
           </div>
 
@@ -281,7 +408,9 @@ export default function CreateOrderPage() {
           </div>
         </div>
 
+        {/* Form Actions */}
         <div className="d-flex justify-content-end gap-3">
+
           <Link
             to="/dashboard/orders"
             className="btn btn-outline-custom"
@@ -295,9 +424,14 @@ export default function CreateOrderPage() {
             disabled={saving || customers.length === 0}
           >
             <Save size={17} />
-            {saving ? "Creating Order..." : "Create Order"}
+
+            {saving
+              ? "Creating Order..."
+              : "Create Order"}
           </button>
+
         </div>
+
       </form>
     </div>
   );

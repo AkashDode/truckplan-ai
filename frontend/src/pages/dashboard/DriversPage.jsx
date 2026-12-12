@@ -5,13 +5,13 @@ import {
   Search,
   RefreshCw,
   Users,
-  X,
   Phone,
   Mail,
   IdCard,
   Pencil,
 } from "lucide-react";
 import driverApi from "../../api/driverApi";
+import Modal from "../../components/common/Modal";
 
 const initialForm = {
   firstName: "",
@@ -37,6 +37,7 @@ export default function DriversPage() {
   const [saving, setSaving] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingDriverId, setEditingDriverId] = useState(null);
@@ -74,10 +75,20 @@ export default function DriversPage() {
     }));
   };
 
+  const openCreateModal = () => {
+    setEditingDriverId(null);
+    setForm({ ...initialForm });
+    setModalError("");
+    setShowForm(true);
+  };
+
   const closeForm = () => {
+    if (saving) return;
+
     setShowForm(false);
     setEditingDriverId(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
+    setModalError("");
   };
 
   const handleEdit = (driver) => {
@@ -90,22 +101,20 @@ export default function DriversPage() {
       email: driver.email || "",
       licenseNumber: driver.licenseNumber || "",
       licenseState: driver.licenseState || "",
-      licenseExpiry: driver.licenseExpiry || "",
+      licenseExpiry: driver.licenseExpiry
+        ? String(driver.licenseExpiry).slice(0, 10)
+        : "",
       status: driver.status || "AVAILABLE",
     });
 
-    setShowForm(true);
+    setModalError("");
     setError("");
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    setShowForm(true);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
+    setModalError("");
 
     try {
       setSaving(true);
@@ -116,10 +125,13 @@ export default function DriversPage() {
         await driverApi.create(form);
       }
 
-      closeForm();
+      setShowForm(false);
+      setEditingDriverId(null);
+      setForm({ ...initialForm });
+
       await loadDrivers();
     } catch (err) {
-      setError(
+      setModalError(
         err.response?.data?.message ||
           "Unable to save driver. Verify the backend API fields."
       );
@@ -198,18 +210,10 @@ export default function DriversPage() {
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => {
-            if (showForm) {
-              closeForm();
-            } else {
-              setEditingDriverId(null);
-              setForm(initialForm);
-              setShowForm(true);
-            }
-          }}
+          onClick={openCreateModal}
         >
-          {showForm ? <X size={18} /> : <Plus size={18} />}
-          {showForm ? "Close Form" : "Add Driver"}
+          <Plus size={18} />
+          Add Driver
         </button>
       </div>
 
@@ -220,21 +224,21 @@ export default function DriversPage() {
       )}
 
       {showForm && (
-        <div className="dashboard-panel mb-4">
-          <div className="dashboard-panel-header">
-            <div>
-              <h3>
-                {editingDriverId !== null
-                  ? "Edit Driver"
-                  : "Add New Driver"}
-              </h3>
-              <p>
-                Enter the driver's personal and license information.
-              </p>
-            </div>
-          </div>
-
+        <Modal
+          title={
+            editingDriverId !== null
+              ? "Edit Driver"
+              : "Add New Driver"
+          }
+          onClose={closeForm}
+        >
           <form onSubmit={handleSubmit}>
+            {modalError && (
+              <div className="alert alert-warning">
+                {modalError}
+              </div>
+            )}
+
             <div className="dashboard-form-grid">
               <div className="form-group">
                 <label htmlFor="firstName">First Name *</label>
@@ -329,9 +333,9 @@ export default function DriversPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="status">Driver Status *</label>
+                <label htmlFor="driverStatus">Driver Status *</label>
                 <select
-                  id="status"
+                  id="driverStatus"
                   name="status"
                   className="form-select"
                   value={form.status}
@@ -372,7 +376,7 @@ export default function DriversPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
 
       <div className="dashboard-panel">

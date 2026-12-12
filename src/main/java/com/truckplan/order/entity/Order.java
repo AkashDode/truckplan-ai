@@ -1,3 +1,4 @@
+
 package com.truckplan.order.entity;
 
 import com.truckplan.common.entity.BaseEntity;
@@ -55,6 +56,12 @@ public class Order extends BaseEntity {
 
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
+
+    @Column(name = "origin_address", length = 1000)
+    private String originAddress;
+
+    @Column(name = "destination_address", length = 1000)
+    private String destinationAddress;
 
     @Column(name = "special_instructions", columnDefinition = "TEXT")
     private String specialInstructions;

@@ -14,9 +14,18 @@ spring:
     show-sql: true
     baseline-on-migrate: true
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000
+
+truckplan:
+  documents:
+    storage-dir: ${DOCUMENT_STORAGE_DIR:./storage/documents}
 
 management:
   endpoints:

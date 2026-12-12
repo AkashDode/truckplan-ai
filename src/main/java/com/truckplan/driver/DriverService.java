@@ -2,6 +2,7 @@
 package com.truckplan.driver.service;
 
 import com.truckplan.company.entity.Company;
+import com.truckplan.dispatch.repository.DispatchRepository;
 import com.truckplan.driver.dto.DriverRequest;
 import com.truckplan.driver.dto.DriverResponse;
 import com.truckplan.driver.entity.Driver;
@@ -32,7 +33,14 @@ public class DriverService {
             "INACTIVE"
     );
 
+    private static final List<String> ACTIVE_DISPATCH_STATUSES = List.of(
+            "PENDING",
+            "ASSIGNED",
+            "IN_TRANSIT"
+    );
+
     private final DriverRepository driverRepository;
+    private final DispatchRepository dispatchRepository;
     private final UserRepository userRepository;
 
     public List<DriverResponse> getAllDrivers(String username) {
@@ -64,6 +72,19 @@ public class DriverService {
         validateRequest(request);
 
         Company company = getCompany(username);
+
+        String requestedStatus = clean(request.getStatus());
+
+        if ("ON_DUTY".equals(
+                requestedStatus == null
+                        ? null
+                        : normalizeStatus(requestedStatus)
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "ON_DUTY status is managed automatically by dispatch assignment"
+            );
+        }
 
         String licenseNumber = request.getLicenseNumber().trim();
 
@@ -102,7 +123,10 @@ public class DriverService {
 
         Company company = getCompany(username);
 
-        Driver driver = findDriver(driverId, company.getId());
+        Driver driver = findDriverForUpdate(
+                driverId,
+                company.getId()
+        );
 
         String licenseNumber = request.getLicenseNumber().trim();
 
@@ -115,6 +139,42 @@ public class DriverService {
                     HttpStatus.CONFLICT,
                     "License number already exists"
             );
+        }
+
+        String requestedStatus = clean(request.getStatus());
+
+        if (requestedStatus != null) {
+
+            String normalizedStatus = normalizeStatus(requestedStatus);
+
+            if ("ON_DUTY".equals(normalizedStatus)) {
+
+                boolean alreadyOnDuty = "ON_DUTY".equals(
+                        normalizeStatus(driver.getStatus())
+                );
+
+                boolean hasActiveDispatch = hasActiveDispatch(
+                        driverId,
+                        company.getId()
+                );
+
+                // Allow editing driver details without changing a valid
+                // dispatch-managed ON_DUTY status.
+                if (!alreadyOnDuty || !hasActiveDispatch) {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "ON_DUTY status is managed automatically by dispatch assignment"
+                    );
+                }
+
+            } else {
+
+                validateManualStatusChange(
+                        driver,
+                        normalizedStatus,
+                        company.getId()
+                );
+            }
         }
 
         applyRequest(driver, request);
@@ -132,9 +192,25 @@ public class DriverService {
 
         String normalizedStatus = normalizeStatus(status);
 
+        if ("ON_DUTY".equals(normalizedStatus)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "ON_DUTY status is managed automatically by dispatch assignment"
+            );
+        }
+
         Company company = getCompany(username);
 
-        Driver driver = findDriver(driverId, company.getId());
+        Driver driver = findDriverForUpdate(
+                driverId,
+                company.getId()
+        );
+
+        validateManualStatusChange(
+                driver,
+                normalizedStatus,
+                company.getId()
+        );
 
         driver.setStatus(normalizedStatus);
 
@@ -145,9 +221,53 @@ public class DriverService {
 
         Company company = getCompany(username);
 
-        Driver driver = findDriver(driverId, company.getId());
+        Driver driver = findDriverForUpdate(
+                driverId,
+                company.getId()
+        );
+
+        if (hasActiveDispatch(driverId, company.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a driver assigned to an active dispatch"
+            );
+        }
 
         driverRepository.delete(driver);
+    }
+
+    private void validateManualStatusChange(
+            Driver driver,
+            String requestedStatus,
+            Long companyId
+    ) {
+
+        if ("ON_DUTY".equals(requestedStatus)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "ON_DUTY status is managed automatically by dispatch assignment"
+            );
+        }
+
+        if (hasActiveDispatch(driver.getId(), companyId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Driver has an active dispatch. Complete or cancel the dispatch before changing driver status."
+            );
+        }
+    }
+
+    private boolean hasActiveDispatch(
+            Long driverId,
+            Long companyId
+    ) {
+
+        return dispatchRepository
+                .existsByDriver_IdAndCompany_IdAndStatusIn(
+                        driverId,
+                        companyId,
+                        ACTIVE_DISPATCH_STATUSES
+                );
     }
 
     private Company getCompany(String username) {
@@ -175,6 +295,24 @@ public class DriverService {
 
         return driverRepository
                 .findByIdAndCompany_Id(driverId, companyId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Driver not found"
+                        )
+                );
+    }
+
+    private Driver findDriverForUpdate(
+            Long driverId,
+            Long companyId
+    ) {
+
+        return driverRepository
+                .findByIdAndCompany_IdForUpdate(
+                        driverId,
+                        companyId
+                )
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
@@ -262,7 +400,14 @@ public class DriverService {
         String status = clean(request.getStatus());
 
         if (status != null) {
-            driver.setStatus(normalizeStatus(status));
+            String normalizedStatus = normalizeStatus(status);
+
+            // ON_DUTY is not assigned through normal driver editing.
+            // The only permitted unchanged ON_DUTY case was validated
+            // in updateDriver() for an active dispatch.
+            if (!"ON_DUTY".equals(normalizedStatus)) {
+                driver.setStatus(normalizedStatus);
+            }
         }
     }
 

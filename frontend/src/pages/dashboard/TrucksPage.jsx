@@ -5,11 +5,11 @@ import {
   Search,
   RefreshCw,
   Truck,
-  X,
   Gauge,
   Pencil,
 } from "lucide-react";
 import truckApi from "../../api/truckApi";
+import Modal from "../../components/common/Modal";
 
 const initialForm = {
   truckNumber: "",
@@ -27,6 +27,7 @@ export default function TrucksPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingTruckId, setEditingTruckId] = useState(null);
@@ -64,10 +65,20 @@ export default function TrucksPage() {
     }));
   };
 
+  const openCreateModal = () => {
+    setEditingTruckId(null);
+    setForm({ ...initialForm });
+    setModalError("");
+    setShowForm(true);
+  };
+
   const closeForm = () => {
+    if (saving) return;
+
     setShowForm(false);
     setEditingTruckId(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
+    setModalError("");
   };
 
   const handleEdit = (truck) => {
@@ -85,12 +96,13 @@ export default function TrucksPage() {
     });
 
     setError("");
+    setModalError("");
     setShowForm(true);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
+    setModalError("");
 
     try {
       setSaving(true);
@@ -107,10 +119,13 @@ export default function TrucksPage() {
         await truckApi.create(payload);
       }
 
-      closeForm();
+      setShowForm(false);
+      setEditingTruckId(null);
+      setForm({ ...initialForm });
+
       await loadTrucks();
     } catch (err) {
-      setError(
+      setModalError(
         err.response?.data?.message ||
           "Unable to save truck. Verify the backend API fields."
       );
@@ -160,35 +175,27 @@ export default function TrucksPage() {
         <button
           type="button"
           className="btn btn-primary-custom"
-          onClick={() => {
-            if (showForm) {
-              closeForm();
-            } else {
-              setEditingTruckId(null);
-              setForm(initialForm);
-              setShowForm(true);
-            }
-          }}
+          onClick={openCreateModal}
         >
-          {showForm ? <X size={18} /> : <Plus size={18} />}
-          {showForm ? "Close Form" : "Add Truck"}
+          <Plus size={18} />
+          Add Truck
         </button>
       </div>
 
       {error && <div className="alert alert-warning">{error}</div>}
 
       {showForm && (
-        <div className="dashboard-panel mb-4">
-          <div className="dashboard-panel-header">
-            <div>
-              <h3>
-                {editingTruckId !== null ? "Edit Truck" : "Add New Truck"}
-              </h3>
-              <p>Enter the vehicle details below.</p>
-            </div>
-          </div>
-
+        <Modal
+          title={editingTruckId !== null ? "Edit Truck" : "Add New Truck"}
+          onClose={closeForm}
+        >
           <form onSubmit={handleSubmit}>
+            {modalError && (
+              <div className="alert alert-warning">
+                {modalError}
+              </div>
+            )}
+
             <div className="dashboard-form-grid">
               <div className="form-group">
                 <label htmlFor="truckNumber">Truck Number *</label>
@@ -283,9 +290,9 @@ export default function TrucksPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="status">Vehicle Status *</label>
+                <label htmlFor="truckStatus">Vehicle Status *</label>
                 <select
-                  id="status"
+                  id="truckStatus"
                   name="status"
                   className="form-select"
                   value={form.status}
@@ -304,6 +311,7 @@ export default function TrucksPage() {
                 type="button"
                 className="btn btn-outline-custom"
                 onClick={closeForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -321,7 +329,7 @@ export default function TrucksPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
 
       <div className="dashboard-panel">

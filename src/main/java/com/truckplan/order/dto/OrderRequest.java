@@ -1,3 +1,4 @@
+
 package com.truckplan.order.dto;
 
 import lombok.Getter;
@@ -25,6 +26,10 @@ public class OrderRequest {
     private LocalDate pickupDate;
 
     private LocalDate deliveryDate;
+
+    private String originAddress;
+
+    private String destinationAddress;
 
     private String specialInstructions;
 }

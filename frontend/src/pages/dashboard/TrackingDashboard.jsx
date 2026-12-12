@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Search,
@@ -95,9 +96,32 @@ export default function TrackingDashboard() {
     }
   };
 
+  const closeModal = () => {
+    setSelectedShipment(null);
+    setEvents([]);
+    setDetailsError("");
+  };
+
   useEffect(() => {
     loadShipments();
   }, []);
+
+  // Close popup using Escape key.
+  useEffect(() => {
+    if (!selectedShipment) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedShipment]);
 
   const filteredShipments = shipments.filter((shipment) => {
     const query = search.toLowerCase();
@@ -134,6 +158,7 @@ export default function TrackingDashboard() {
 
   return (
     <div className="dashboard-page">
+      {/* PAGE HEADER */}
       <div className="dashboard-page-header">
         <div>
           <span className="page-eyebrow">SHIPMENT MANAGEMENT</span>
@@ -154,6 +179,7 @@ export default function TrackingDashboard() {
 
       {error && <div className="alert alert-warning">{error}</div>}
 
+      {/* SHIPMENT TABLE */}
       <div className="dashboard-panel">
         <div className="dashboard-panel-header">
           <div>
@@ -207,19 +233,23 @@ export default function TrackingDashboard() {
                     <td>
                       <strong>{getTrackingNumber(shipment)}</strong>
                     </td>
+
                     <td>{getOrigin(shipment)}</td>
+
                     <td>{getDestination(shipment)}</td>
+
                     <td>
                       {formatDate(
-                        shipment.shipmentDate ||
-                        shipment.createdAt
+                        shipment.shipmentDate || shipment.createdAt
                       )}
                     </td>
+
                     <td>
                       <span className={getStatusClass(shipment.status)}>
                         {shipment.status || "Unknown"}
                       </span>
                     </td>
+
                     <td>
                       <button
                         type="button"
@@ -237,121 +267,153 @@ export default function TrackingDashboard() {
         </div>
       </div>
 
+      {/* TRACKING DETAILS MODAL */}
       {selectedShipment && (
-        <div className="dashboard-panel mt-4">
-          <div className="dashboard-panel-header">
-            <div>
-              <span className="page-eyebrow">TRACKING DETAILS</span>
-              <h3>{getTrackingNumber(selectedShipment)}</h3>
-              <p>Shipment movement and event history.</p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-custom"
-              onClick={() => {
-                setSelectedShipment(null);
-                setEvents([]);
-                setDetailsError("");
-              }}
-              aria-label="Close tracking details"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          <div className="tracking-detail-route">
-            <div className="tracking-route-point">
-              <MapPin size={19} />
+        <div
+          className="tp-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
+          }}
+        >
+          <div
+            className="tp-modal tracking-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tracking-modal-title"
+          >
+            <div className="tp-modal-header">
               <div>
-                <small>ORIGIN</small>
-                <strong>{getOrigin(selectedShipment)}</strong>
+                <span className="page-eyebrow">TRACKING DETAILS</span>
+                <h3 id="tracking-modal-title">
+                  {getTrackingNumber(selectedShipment)}
+                </h3>
+                <p>Shipment movement and event history.</p>
               </div>
+
+              <button
+                type="button"
+                className="tp-modal-close"
+                onClick={closeModal}
+                aria-label="Close tracking details"
+              >
+                <X size={21} />
+              </button>
             </div>
 
-            <div className="tracking-route-line" />
+            <div className="tp-modal-body">
+              {/* ROUTE DETAILS */}
+              <div className="tracking-detail-route">
+                <div className="tracking-route-point">
+                  <MapPin size={19} />
 
-            <div className="tracking-route-point">
-              <Navigation size={19} />
-              <div>
-                <small>DESTINATION</small>
-                <strong>{getDestination(selectedShipment)}</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="tracking-current-status">
-            <div>
-              <span>Current Status</span>
-              <h4>
-                {selectedShipment.status || "Status unavailable"}
-              </h4>
-            </div>
-
-            <span className={getStatusClass(selectedShipment.status)}>
-              {selectedShipment.status || "Unknown"}
-            </span>
-          </div>
-
-          <div className="tracking-events-section">
-            <h4>Tracking Timeline</h4>
-
-            {detailsLoading ? (
-              <p>Loading tracking events...</p>
-            ) : detailsError ? (
-              <div className="alert alert-warning">{detailsError}</div>
-            ) : events.length === 0 ? (
-              <p className="text-muted">
-                No tracking events available for this shipment.
-              </p>
-            ) : (
-              <div className="tracking-timeline">
-                {events.map((event, index) => (
-                  <div
-                    className="tracking-timeline-item"
-                    key={event.id || `${event.eventType}-${index}`}
-                  >
-                    <div className="tracking-timeline-icon">
-                      {index === 0 ? (
-                        <Truck size={17} />
-                      ) : (
-                        <Clock size={17} />
-                      )}
-                    </div>
-
-                    <div className="tracking-timeline-content">
-                      <strong>
-                        {event.eventType ||
-                          event.status ||
-                          "Tracking Update"}
-                      </strong>
-
-                      <p>
-                        {event.description ||
-                          event.notes ||
-                          event.location ||
-                          "Shipment event recorded."}
-                      </p>
-
-                      {event.location && (
-                        <span>
-                          <MapPin size={13} />
-                          {event.location}
-                        </span>
-                      )}
-
-                      <small>
-                        {formatDate(
-                          event.eventTime ||
-                          event.eventDate ||
-                          event.createdAt
-                        )}
-                      </small>
-                    </div>
+                  <div>
+                    <small>ORIGIN</small>
+                    <strong>{getOrigin(selectedShipment)}</strong>
                   </div>
-                ))}
+                </div>
+
+                <div className="tracking-route-line" />
+
+                <div className="tracking-route-point">
+                  <Navigation size={19} />
+
+                  <div>
+                    <small>DESTINATION</small>
+                    <strong>{getDestination(selectedShipment)}</strong>
+                  </div>
+                </div>
               </div>
-            )}
+
+              {/* CURRENT STATUS */}
+              <div className="tracking-current-status">
+                <div>
+                  <span>Current Status</span>
+                  <h4>
+                    {selectedShipment.status || "Status unavailable"}
+                  </h4>
+                </div>
+
+                <span className={getStatusClass(selectedShipment.status)}>
+                  {selectedShipment.status || "Unknown"}
+                </span>
+              </div>
+
+              {/* TRACKING TIMELINE */}
+              <div className="tracking-events-section">
+                <h4>Tracking Timeline</h4>
+
+                {detailsLoading ? (
+                  <p>Loading tracking events...</p>
+                ) : detailsError ? (
+                  <div className="alert alert-warning">
+                    {detailsError}
+                  </div>
+                ) : events.length === 0 ? (
+                  <p className="text-muted">
+                    No tracking events available for this shipment.
+                  </p>
+                ) : (
+                  <div className="tracking-timeline">
+                    {events.map((event, index) => (
+                      <div
+                        className="tracking-timeline-item"
+                        key={event.id || `${event.eventType}-${index}`}
+                      >
+                        <div className="tracking-timeline-icon">
+                          {index === 0 ? (
+                            <Truck size={17} />
+                          ) : (
+                            <Clock size={17} />
+                          )}
+                        </div>
+
+                        <div className="tracking-timeline-content">
+                          <strong>
+                            {event.eventType ||
+                              event.status ||
+                              "Tracking Update"}
+                          </strong>
+
+                          <p>
+                            {event.description ||
+                              event.notes ||
+                              event.remarks ||
+                              "Shipment event recorded."}
+                          </p>
+
+                          {event.location && (
+                            <span>
+                              <MapPin size={13} />
+                              {event.location}
+                            </span>
+                          )}
+
+                          <small>
+                            {formatDate(
+                              event.eventTime ||
+                                event.eventDate ||
+                                event.createdAt
+                            )}
+                          </small>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="tp-modal-footer">
+              <button
+                type="button"
+                className="btn btn-outline-custom"
+                onClick={closeModal}
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
