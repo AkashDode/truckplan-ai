@@ -1,0 +1,492 @@
+/*
+ * TruckPlan AI - isolated homepage freight workflow animation.
+ * This stylesheet intentionally uses home-workflow-* class names
+ * so existing public.css and dashboard.css rules cannot override it.
+ */
+
+.home-workflow-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-workflow-visual {
+  position: relative;
+  min-width: 0;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid #e0eaf5;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(40, 121, 246, 0.15), transparent 34%),
+    linear-gradient(145deg, #edf4ff 0%, #f4f9fc 100%);
+}
+
+.home-workflow-card {
+  position: relative;
+  padding: 25px;
+  overflow: hidden;
+  border: 1px solid #dce6f2;
+  border-radius: 19px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(16, 43, 77, 0.12);
+}
+
+.home-workflow-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.home-workflow-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #2879f6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.home-workflow-heading h3 {
+  margin: 0 0 6px;
+  color: #102b4d;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.home-workflow-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.home-workflow-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid #dbeafe;
+  border-radius: 30px;
+  background: #eff6ff;
+  color: #2879f6;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.home-workflow-badge-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35);
+  animation: homeWorkflowPulse 1.6s ease-in-out infinite;
+}
+
+.home-workflow-timeline {
+  --workflow-stage-height: 82px;
+  --workflow-stage-gap: 12px;
+  --workflow-step-distance: calc(var(--workflow-stage-height) + var(--workflow-stage-gap));
+
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(4, var(--workflow-stage-height));
+  gap: var(--workflow-stage-gap);
+}
+
+.home-workflow-track {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--workflow-stage-height) / 2);
+  bottom: calc(var(--workflow-stage-height) / 2);
+  left: 19px;
+  width: 3px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e5edf6;
+}
+
+.home-workflow-track-progress {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    #2879f6 0%,
+    #8b5cf6 35%,
+    #06b6d4 68%,
+    #16a34a 100%
+  );
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: homeWorkflowLineFill 8s linear infinite;
+}
+
+.home-workflow-truck {
+  position: absolute;
+  z-index: 5;
+  top: calc((var(--workflow-stage-height) - 32px) / 2);
+  left: 4px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 2px solid #ffffff;
+  border-radius: 9px;
+  background: #2879f6;
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(40, 121, 246, 0.38);
+  animation: homeWorkflowTruckMove 8s ease-in-out infinite;
+  will-change: transform, background-color;
+}
+
+.home-workflow-step {
+  --stage-color: #2879f6;
+
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  min-height: var(--workflow-stage-height);
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px 10px 53px;
+  border: 1px solid color-mix(in srgb, var(--stage-color) 35%, white);
+  border-left: 4px solid var(--stage-color);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--stage-color) 9%, white);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--stage-color) 12%, transparent);
+  animation: homeWorkflowStageGlow 8s ease-in-out infinite;
+  animation-delay: calc(var(--stage-index) * 2s);
+}
+
+.home-workflow-step-1 { --stage-color: #2879f6; }
+.home-workflow-step-2 { --stage-color: #8b5cf6; }
+.home-workflow-step-3 { --stage-color: #06b6d4; }
+.home-workflow-step-4 { --stage-color: #16a34a; }
+
+.home-workflow-step-marker {
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 2px solid var(--stage-color);
+  border-radius: 11px;
+  background: var(--stage-color);
+  color: #ffffff;
+  box-shadow: 0 4px 13px color-mix(in srgb, var(--stage-color) 32%, transparent);
+  transform: translateY(-50%);
+}
+
+.home-workflow-step-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-workflow-step-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+
+.home-workflow-step-number {
+  color: var(--stage-color);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.home-workflow-step-label {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--stage-color);
+  color: #ffffff;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.home-workflow-step-content > strong {
+  display: block;
+  color: var(--stage-color);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.home-workflow-step-description {
+  display: block;
+  margin-top: 3px;
+  color: #718096;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.home-workflow-step-check {
+  flex: 0 0 auto;
+  color: var(--stage-color);
+  opacity: 0.9;
+}
+
+.home-workflow-footer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 19px;
+  padding: 13px;
+  border: 1px solid #e2eaf4;
+  border-radius: 11px;
+  background: #f7faff;
+}
+
+.home-workflow-footer-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 9px;
+  background: #e7f0ff;
+  color: #2879f6;
+}
+
+.home-workflow-footer-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-workflow-footer-copy strong,
+.home-workflow-footer-copy > span {
+  display: block;
+}
+
+.home-workflow-footer-copy strong {
+  color: #173b67;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.home-workflow-footer-copy > span {
+  margin-top: 3px;
+  color: #718096;
+  font-size: 9px;
+}
+
+.home-workflow-footer-arrow {
+  flex: 0 0 auto;
+  color: #2879f6;
+  animation: homeWorkflowArrow 1.5s ease-in-out infinite;
+}
+
+@keyframes homeWorkflowLineFill {
+  0% { transform: scaleY(0); }
+  75%, 100% { transform: scaleY(1); }
+}
+
+@keyframes homeWorkflowTruckMove {
+  0% {
+    transform: translateY(0);
+    background: #2879f6;
+  }
+  25% {
+    transform: translateY(var(--workflow-step-distance));
+    background: #8b5cf6;
+  }
+  50% {
+    transform: translateY(calc(var(--workflow-step-distance) * 2));
+    background: #06b6d4;
+  }
+  75%, 100% {
+    transform: translateY(calc(var(--workflow-step-distance) * 3));
+    background: #16a34a;
+  }
+}
+
+@keyframes homeWorkflowStageGlow {
+  0%, 22% {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--stage-color) 18%, transparent),
+      0 8px 24px color-mix(in srgb, var(--stage-color) 28%, transparent);
+  }
+  25%, 100% {
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--stage-color) 12%, transparent);
+  }
+}
+
+@keyframes homeWorkflowPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35);
+  }
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 0 5px rgba(22, 163, 74, 0);
+  }
+}
+
+@keyframes homeWorkflowArrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* Dark theme */
+[data-theme="dark"] .home-workflow-visual {
+  border-color: #304158;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(40, 121, 246, 0.17), transparent 34%),
+    linear-gradient(145deg, #14263b 0%, #1b3449 100%);
+}
+
+[data-theme="dark"] .home-workflow-card {
+  border-color: #304158;
+  background: #17263a;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+}
+
+[data-theme="dark"] .home-workflow-heading h3 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .home-workflow-heading p,
+[data-theme="dark"] .home-workflow-step-description {
+  color: #a7b5c8;
+}
+
+[data-theme="dark"] .home-workflow-badge {
+  border-color: #304d70;
+  background: #20344c;
+  color: #8bbaff;
+}
+
+[data-theme="dark"] .home-workflow-track {
+  background: #304158;
+}
+
+[data-theme="dark"] .home-workflow-step {
+  border-color: color-mix(in srgb, var(--stage-color) 45%, #17263a);
+  background: color-mix(in srgb, var(--stage-color) 15%, #17263a);
+}
+
+[data-theme="dark"] .home-workflow-step-marker {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .home-workflow-footer {
+  border-color: #304158;
+  background: #20344c;
+}
+
+[data-theme="dark"] .home-workflow-footer-icon {
+  background: #263f60;
+  color: #8bbaff;
+}
+
+[data-theme="dark"] .home-workflow-footer-copy strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .home-workflow-footer-copy > span {
+  color: #a7b5c8;
+}
+
+/* Tablet and mobile layouts */
+@media (max-width: 991px) {
+  .home-workflow-visual {
+    max-width: 650px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 575px) {
+  .home-workflow-visual {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .home-workflow-card {
+    padding: 17px 12px;
+    border-radius: 14px;
+  }
+
+  .home-workflow-heading {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .home-workflow-heading h3 {
+    font-size: 19px;
+  }
+
+  .home-workflow-timeline {
+    --workflow-stage-height: 94px;
+    --workflow-stage-gap: 10px;
+  }
+
+  .home-workflow-step {
+    gap: 7px;
+    padding: 8px 8px 8px 48px;
+  }
+
+  .home-workflow-step-marker {
+    width: 35px;
+    height: 35px;
+  }
+
+  .home-workflow-step-content > strong {
+    font-size: 11px;
+  }
+
+  .home-workflow-step-description {
+    font-size: 8px;
+  }
+
+  .home-workflow-step-check {
+    width: 15px;
+    height: 15px;
+  }
+
+  .home-workflow-footer {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .home-workflow-footer-copy strong {
+    font-size: 9px;
+  }
+
+  .home-workflow-footer-copy > span {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-workflow-track-progress,
+  .home-workflow-truck,
+  .home-workflow-step,
+  .home-workflow-badge-dot,
+  .home-workflow-footer-arrow {
+    animation: none !important;
+  }
+
+  .home-workflow-track-progress {
+    transform: scaleY(1);
+  }
+
+  .home-workflow-truck {
+    transform: translateY(calc(var(--workflow-step-distance) * 3));
+    background: #16a34a;
+  }
+}

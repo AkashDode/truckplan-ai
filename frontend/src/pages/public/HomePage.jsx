@@ -6,13 +6,13 @@ import {
   Package,
   MapPin,
   ShieldCheck,
-  Clock,
   Users,
   CheckCircle2,
   Activity,
   Route,
   ClipboardList,
 } from "lucide-react";
+import "../../styles/home-workflow.css";
 
 function HomePage() {
   const features = [
@@ -72,8 +72,44 @@ function HomePage() {
     },
   ];
 
+  const workflowSteps = [
+    {
+      number: "01",
+      title: "Order Created",
+      description: "Freight details and pickup information recorded",
+      color: "#2879F6",
+      icon: Package,
+      label: "ORDER",
+    },
+    {
+      number: "02",
+      title: "Dispatch Assigned",
+      description: "Driver, truck and trailer coordinated",
+      color: "#8B5CF6",
+      icon: ClipboardList,
+      label: "DISPATCH",
+    },
+    {
+      number: "03",
+      title: "Shipment In Transit",
+      description: "Shipment movement and progress monitored",
+      color: "#06B6D4",
+      icon: Truck,
+      label: "IN TRANSIT",
+    },
+    {
+      number: "04",
+      title: "Delivery Completed",
+      description: "Final delivery status successfully updated",
+      color: "#16A34A",
+      icon: CheckCircle2,
+      label: "DELIVERED",
+    },
+  ];
+
   return (
     <>
+      {/* HERO */}
       <section className="hero-section">
         <div className="container">
           <div className="row align-items-center g-5">
@@ -102,7 +138,6 @@ function HomePage() {
                   <Link to="/demo" className="btn btn-primary-custom">
                     Request a Demo <ArrowRight size={18} />
                   </Link>
-
                   <Link to="/products" className="btn btn-outline-custom">
                     Explore Platform
                   </Link>
@@ -201,6 +236,7 @@ function HomePage() {
         </div>
       </section>
 
+      {/* TRUST STRIP */}
       <section className="trust-section">
         <div className="container">
           <div className="trust-content">
@@ -216,6 +252,7 @@ function HomePage() {
         </div>
       </section>
 
+      {/* PLATFORM CAPABILITIES */}
       <section className="section-padding">
         <div className="container">
           <div className="section-heading text-center">
@@ -249,7 +286,8 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="operations-section section-padding">
+      {/* ANIMATED FREIGHT OPERATIONS WORKFLOW */}
+      <section className="operations-section section-padding home-workflow-section">
         <div className="container">
           <div className="row align-items-center g-5">
             <div className="col-lg-6">
@@ -282,25 +320,85 @@ function HomePage() {
             </div>
 
             <div className="col-lg-6">
-              <div className="operations-visual">
-                <div className="operations-main-card">
-                  <span className="section-eyebrow">WORKFLOW OVERVIEW</span>
-                  <h5>Freight Operations</h5>
-
-                  {[
-                    ["01", "Order Created", "Freight details recorded"],
-                    ["02", "Dispatch Assigned", "Driver and vehicle coordinated"],
-                    ["03", "Shipment In Transit", "Shipment progress monitored"],
-                    ["04", "Delivery Completed", "Delivery status updated"],
-                  ].map(([number, title, description]) => (
-                    <div className="operations-route" key={number}>
-                      <div className="route-point">{number}</div>
-                      <div>
-                        <strong>{title}</strong>
-                        <span>{description}</span>
-                      </div>
+              <div className="home-workflow-visual">
+                <div className="home-workflow-card">
+                  <div className="home-workflow-heading">
+                    <div>
+                      <span className="home-workflow-eyebrow">
+                        WORKFLOW OVERVIEW
+                      </span>
+                      <h3>Freight Operations</h3>
+                      <p>Every shipment. Every stage. One connected journey.</p>
                     </div>
-                  ))}
+
+                    <span className="home-workflow-badge">
+                      <span className="home-workflow-badge-dot" />
+                      WORKFLOW PREVIEW
+                    </span>
+                  </div>
+
+                  <div className="home-workflow-timeline">
+                    <div className="home-workflow-track" aria-hidden="true">
+                      <span className="home-workflow-track-progress" />
+                    </div>
+
+                    <div className="home-workflow-truck" aria-hidden="true">
+                      <Truck size={19} />
+                    </div>
+
+                    {workflowSteps.map((step, index) => {
+                      const Icon = step.icon;
+
+                      return (
+                        <div
+                          className={`home-workflow-step home-workflow-step-${index + 1}`}
+                          key={step.number}
+                          style={{
+                            "--stage-color": step.color,
+                            "--stage-index": index,
+                          }}
+                        >
+                          <div className="home-workflow-step-marker">
+                            <Icon size={18} />
+                          </div>
+
+                          <div className="home-workflow-step-content">
+                            <div className="home-workflow-step-meta">
+                              <span className="home-workflow-step-number">
+                                {step.number}
+                              </span>
+                              <span className="home-workflow-step-label">
+                                {step.label}
+                              </span>
+                            </div>
+                            <strong>{step.title}</strong>
+                            <span className="home-workflow-step-description">
+                              {step.description}
+                            </span>
+                          </div>
+
+                          <CheckCircle2
+                            className="home-workflow-step-check"
+                            size={18}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="home-workflow-footer">
+                    <span className="home-workflow-footer-icon">
+                      <Route size={18} />
+                    </span>
+                    <span className="home-workflow-footer-copy">
+                      <strong>One connected logistics journey</strong>
+                      <span>From order booking to successful delivery</span>
+                    </span>
+                    <ArrowRight
+                      className="home-workflow-footer-arrow"
+                      size={19}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -308,12 +406,15 @@ function HomePage() {
         </div>
       </section>
 
+      {/* PRODUCTS */}
       <section className="section-padding">
         <div className="container">
           <div className="section-heading-row">
             <div>
               <span className="section-eyebrow">TRUCKPLAN AI PLATFORM</span>
-              <h2 className="section-title">One workspace. Connected teams.</h2>
+              <h2 className="section-title">
+                One workspace. Connected teams.
+              </h2>
             </div>
             <Link to="/products" className="section-view-link">
               View all products <ArrowRight size={17} />
@@ -340,6 +441,7 @@ function HomePage() {
         </div>
       </section>
 
+      {/* CALL TO ACTION */}
       <section className="cta-section">
         <div className="container">
           <div className="cta-content">
