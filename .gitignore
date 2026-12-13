@@ -77,3 +77,20 @@ jacoco.exec
 # ==========================
 *.tmp
 *.bak
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+infrastructure/terraform/terraform.tfvars
+
+# Infrastructure secrets
+*.pem
+*.key
+.env
+
+# Terraform local plan files
+tfplan
+*.plan

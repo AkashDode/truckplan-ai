@@ -1,321 +1,983 @@
-import { useEffect, useState } from "react";
-import {
-  RefreshCw,
-  Download,
-  Package,
-  Truck,
-  Users,
-  Activity,
-  TrendingUp,
-  CalendarDays,
-  FileBarChart,
-} from "lucide-react";
-import reportApi from "../../api/reportApi";
 
-const initialReport = {
-  totalOrders: 0,
-  pendingOrders: 0,
-  completedOrders: 0,
-  totalDispatches: 0,
-  activeDispatches: 0,
-  completedDispatches: 0,
-  totalTrucks: 0,
-  availableTrucks: 0,
-  totalDrivers: 0,
-  availableDrivers: 0,
+import { useEffect, useState } from "react";
+
+import {
+  UserRound,
+  Building2,
+  ShieldCheck,
+  SlidersHorizontal,
+  Pencil,
+  LockKeyhole,
+  Save,
+  LoaderCircle,
+  CheckCircle2,
+  AlertCircle,
+  Mail,
+  Phone,
+  CalendarDays,
+  Globe,
+  Clock3,
+  RefreshCw,
+} from "lucide-react";
+
+import Modal from "../../components/common/Modal";
+import settingsApi from "../../api/settingsApi";
+import { useAuth } from "../../auth/AuthContext";
+
+const defaultPreferences = {
+  dateFormat: "MM/DD/YYYY",
+  timeZone: "America/New_York",
+  compactView: false,
 };
 
-const MetricCard = ({ title, value, description, icon: Icon }) => (
-  <div className="dashboard-kpi-card">
-    <div className="dashboard-kpi-content">
-      <span>{title}</span>
-      <h2>{value ?? 0}</h2>
-      <small>{description}</small>
-    </div>
-    <div className="dashboard-kpi-icon">
-      <Icon size={22} />
-    </div>
-  </div>
-);
+const getErrorMessage = (error) =>
+  error.response?.data?.message ||
+  error.response?.data?.error ||
+  error.message ||
+  "Something went wrong. Please try again.";
 
-const downloadCsv = (data, filename) => {
-  const rows = Array.isArray(data) ? data : data?.content ?? [];
+const tabs = [
+  {
+    id: "account",
+    label: "My Account",
+    description: "Personal information",
+    icon: UserRound,
+  },
+  {
+    id: "company",
+    label: "Company Profile",
+    description: "Business information",
+    icon: Building2,
+  },
+  {
+    id: "security",
+    label: "Security",
+    description: "Password and access",
+    icon: ShieldCheck,
+  },
+  {
+    id: "preferences",
+    label: "Preferences",
+    description: "Application settings",
+    icon: SlidersHorizontal,
+  },
+];
 
-  if (!rows.length) {
-    throw new Error("No report data available to export.");
-  }
+export default function SettingsPage() {
+  const { user, updateUser } = useAuth();
 
-  const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  const [activeTab, setActiveTab] = useState("account");
 
-  const escapeCsv = (value) => {
-    const text = String(value ?? "");
-    return `"${text.replace(/"/g, '""')}"`;
-  };
+  const [account, setAccount] = useState(null);
+  const [company, setCompany] = useState(null);
 
-  const csv = [
-    headers.map(escapeCsv).join(","),
-    ...rows.map((row) =>
-      headers.map((header) => escapeCsv(row[header])).join(",")
-    ),
-  ].join("\n");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8;",
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [modal, setModal] = useState("");
+
+  const [accountForm, setAccountForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
   });
 
-  const url = window.URL.createObjectURL(blob);
-  const link = window.document.createElement("a");
+  const [companyForm, setCompanyForm] = useState({
+    companyName: "",
+    contactEmail: "",
+    contactPhone: "",
+  });
 
-  link.href = url;
-  link.download = filename;
-  window.document.body.appendChild(link);
-  link.click();
-  link.remove();
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-  window.URL.revokeObjectURL(url);
-};
+  const [preferences, setPreferences] = useState(() => {
+    try {
+      const saved = localStorage.getItem("truckplan_preferences");
 
-export default function ReportsPage() {
-  const [report, setReport] = useState(initialReport);
-  const [loading, setLoading] = useState(true);
-  const [exporting, setExporting] = useState(false);
-  const [error, setError] = useState("");
-  const [exportError, setExportError] = useState("");
-  const [reportType, setReportType] = useState("orders");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+      return saved
+        ? { ...defaultPreferences, ...JSON.parse(saved) }
+        : defaultPreferences;
+    } catch {
+      return defaultPreferences;
+    }
+  });
 
-  const loadDashboardReport = async () => {
+  const isCompanyAdmin = [
+    "COMPANY_ADMIN",
+    "SUPER_ADMIN",
+  ].includes(user?.role);
+
+  const loadSettings = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await reportApi.getDashboard();
-      const data = response?.data ?? response;
+      const [accountData, companyData] = await Promise.all([
+        settingsApi.getAccount(),
+        settingsApi.getCompany(),
+      ]);
 
-      setReport({
-        ...initialReport,
-        ...(data || {}),
+      setAccount(accountData);
+      setCompany(companyData);
+
+      setAccountForm({
+        firstName: accountData.firstName || "",
+        lastName: accountData.lastName || "",
+        email: accountData.email || "",
+      });
+
+      setCompanyForm({
+        companyName: companyData.companyName || "",
+        contactEmail: companyData.contactEmail || "",
+        contactPhone: companyData.contactPhone || "",
       });
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to load dashboard reports. Check the reports API."
-      );
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadDashboardReport();
+    loadSettings();
   }, []);
 
-  const handleExport = async () => {
+  const openAccountModal = () => {
+    setAccountForm({
+      firstName: account?.firstName || "",
+      lastName: account?.lastName || "",
+      email: account?.email || "",
+    });
+
+    setError("");
+    setSuccess("");
+    setModal("account");
+  };
+
+  const openCompanyModal = () => {
+    setCompanyForm({
+      companyName: company?.companyName || "",
+      contactEmail: company?.contactEmail || "",
+      contactPhone: company?.contactPhone || "",
+    });
+
+    setError("");
+    setSuccess("");
+    setModal("company");
+  };
+
+  const openPasswordModal = () => {
+    setPasswordForm({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+
+    setError("");
+    setSuccess("");
+    setModal("password");
+  };
+
+  const handleAccountSave = async (event) => {
+    event.preventDefault();
+
     try {
-      setExporting(true);
-      setExportError("");
+      setSaving(true);
+      setError("");
 
-      const params = {};
+      const updated = await settingsApi.updateAccount(accountForm);
 
-      if (dateFrom) params.from = dateFrom;
-      if (dateTo) params.to = dateTo;
+      setAccount(updated);
 
-      if (dateFrom && dateTo && dateFrom > dateTo) {
-        throw new Error("Start date cannot be after end date.");
-      }
+      updateUser({
+        email: updated.email,
+      });
 
-      let response;
-
-      switch (reportType) {
-        case "orders":
-          response = await reportApi.getOrders(params);
-          break;
-        case "dispatches":
-          response = await reportApi.getDispatches(params);
-          break;
-        case "fleet":
-          response = await reportApi.getFleet(params);
-          break;
-        case "drivers":
-          response = await reportApi.getDrivers(params);
-          break;
-        default:
-          throw new Error("Select a valid report type.");
-      }
-
-      const data = response?.data ?? response;
-
-      if (data instanceof Blob) {
-        const url = window.URL.createObjectURL(data);
-        const link = window.document.createElement("a");
-
-        link.href = url;
-        link.download = `truckplan-${reportType}-report.csv`;
-        window.document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        window.URL.revokeObjectURL(url);
-      } else {
-        downloadCsv(data, `truckplan-${reportType}-report.csv`);
-      }
+      setModal("");
+      setSuccess("Your account information has been updated.");
     } catch (err) {
-      setExportError(
-        err.response?.data?.message ||
-          err.message ||
-          "Unable to export report."
-      );
+      setError(getErrorMessage(err));
     } finally {
-      setExporting(false);
+      setSaving(false);
     }
   };
 
+  const handleCompanySave = async (event) => {
+    event.preventDefault();
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const updated = await settingsApi.updateCompany(companyForm);
+
+      setCompany(updated);
+
+      updateUser({
+        companyName: updated.companyName,
+      });
+
+      setModal("");
+      setSuccess("Company information has been updated.");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePasswordSave = async (event) => {
+    event.preventDefault();
+
+    try {
+      setSaving(true);
+      setError("");
+
+      await settingsApi.changePassword(passwordForm);
+
+      setModal("");
+      setSuccess("Password changed successfully.");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePreferenceChange = (key, value) => {
+    const updated = {
+      ...preferences,
+      [key]: value,
+    };
+
+    setPreferences(updated);
+
+    localStorage.setItem(
+      "truckplan_preferences",
+      JSON.stringify(updated)
+    );
+
+    setSuccess("Preferences saved on this device.");
+  };
+
+  const clearMessages = () => {
+    setError("");
+    setSuccess("");
+  };
+
+  const activeTabInfo = tabs.find(
+    (tab) => tab.id === activeTab
+  );
+
+  if (loading) {
+    return (
+      <div className="dashboard-page settings-loading">
+        <LoaderCircle size={30} className="settings-spinner" />
+        <p>Loading your settings...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="dashboard-page">
-      <div className="dashboard-page-header">
+    <div className="dashboard-page settings-page">
+      <div className="dashboard-page-header settings-page-header">
         <div>
-          <span className="page-eyebrow">BUSINESS INTELLIGENCE</span>
-          <h1>Reports & Analytics</h1>
-          <p>Review operational performance across your business.</p>
+          <span className="page-eyebrow">WORKSPACE CONFIGURATION</span>
+          <h1>Settings</h1>
+          <p>
+            Manage your account, company information, security
+            and application preferences.
+          </p>
         </div>
 
         <button
           type="button"
           className="btn btn-outline-custom"
-          onClick={loadDashboardReport}
-          disabled={loading}
+          onClick={() => {
+            clearMessages();
+            loadSettings();
+          }}
         >
           <RefreshCw size={16} />
-          Refresh Reports
+          Refresh
         </button>
       </div>
 
-      {error && <div className="alert alert-warning">{error}</div>}
-
-      <div className="dashboard-section-heading">
-        <div>
-          <h3>Operations Overview</h3>
-          <p>Key metrics from your logistics operations.</p>
+      {error && !modal && (
+        <div className="alert alert-danger settings-alert">
+          <AlertCircle size={17} />
+          {error}
         </div>
-      </div>
+      )}
 
-      <div className="dashboard-kpi-grid">
-        <MetricCard
-          title="Total Orders"
-          value={loading ? "—" : report.totalOrders}
-          description={`${report.pendingOrders} pending orders`}
-          icon={Package}
-        />
-
-        <MetricCard
-          title="Completed Orders"
-          value={loading ? "—" : report.completedOrders}
-          description="Successfully completed"
-          icon={TrendingUp}
-        />
-
-        <MetricCard
-          title="Total Dispatches"
-          value={loading ? "—" : report.totalDispatches}
-          description={`${report.activeDispatches} active dispatches`}
-          icon={Activity}
-        />
-
-        <MetricCard
-          title="Fleet Vehicles"
-          value={loading ? "—" : report.totalTrucks}
-          description={`${report.availableTrucks} available trucks`}
-          icon={Truck}
-        />
-
-        <MetricCard
-          title="Total Drivers"
-          value={loading ? "—" : report.totalDrivers}
-          description={`${report.availableDrivers} available drivers`}
-          icon={Users}
-        />
-
-        <MetricCard
-          title="Completed Dispatches"
-          value={loading ? "—" : report.completedDispatches}
-          description="Completed dispatch operations"
-          icon={FileBarChart}
-        />
-      </div>
-
-      <div className="dashboard-panel mt-4">
-        <div className="dashboard-panel-header">
-          <div>
-            <h3>Export Reports</h3>
-            <p>Generate reports for a selected category and date range.</p>
-          </div>
-          <Download size={20} />
-        </div>
-
-        {exportError && (
-          <div className="alert alert-warning">{exportError}</div>
-        )}
-
-        <div className="dashboard-form-grid">
-          <div className="form-group">
-            <label htmlFor="reportType">Report Category</label>
-            <select
-              id="reportType"
-              className="form-select"
-              value={reportType}
-              onChange={(event) => setReportType(event.target.value)}
-            >
-              <option value="orders">Orders Report</option>
-              <option value="dispatches">Dispatch Report</option>
-              <option value="fleet">Fleet Report</option>
-              <option value="drivers">Drivers Report</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="dateFrom">
-              <CalendarDays size={15} className="me-1" />
-              From Date
-            </label>
-            <input
-              id="dateFrom"
-              type="date"
-              className="form-control"
-              value={dateFrom}
-              onChange={(event) => setDateFrom(event.target.value)}
-              max={dateTo || undefined}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="dateTo">
-              <CalendarDays size={15} className="me-1" />
-              To Date
-            </label>
-            <input
-              id="dateTo"
-              type="date"
-              className="form-control"
-              value={dateTo}
-              onChange={(event) => setDateTo(event.target.value)}
-              min={dateFrom || undefined}
-            />
-          </div>
-        </div>
-
-        <div className="d-flex justify-content-end mt-4">
+      {success && (
+        <div className="alert alert-success settings-alert">
+          <CheckCircle2 size={17} />
+          {success}
           <button
             type="button"
-            className="btn btn-primary-custom"
-            onClick={handleExport}
-            disabled={exporting}
+            className="settings-alert-close"
+            onClick={clearMessages}
+            aria-label="Dismiss message"
           >
-            <Download size={17} />
-            {exporting ? "Generating..." : "Export CSV"}
+            ×
           </button>
         </div>
+      )}
+
+      <div className="settings-layout">
+        <aside className="settings-sidebar">
+          <div className="settings-sidebar-heading">
+            <span>SETTINGS</span>
+          </div>
+
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={`settings-nav-item ${
+                  activeTab === tab.id ? "active" : ""
+                }`}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  clearMessages();
+                }}
+              >
+                <span className="settings-nav-icon">
+                  <Icon size={19} />
+                </span>
+
+                <span className="settings-nav-text">
+                  <strong>{tab.label}</strong>
+                  <small>{tab.description}</small>
+                </span>
+              </button>
+            );
+          })}
+        </aside>
+
+        <main className="settings-content">
+          <div className="settings-content-heading">
+            <div>
+              <span className="settings-section-eyebrow">
+                WORKSPACE SETTINGS
+              </span>
+              <h2>{activeTabInfo?.label}</h2>
+              <p>{activeTabInfo?.description}</p>
+            </div>
+          </div>
+
+          {activeTab === "account" && (
+            <div className="settings-card">
+              <div className="settings-card-header">
+                <div>
+                  <h3>Personal Information</h3>
+                  <p>
+                    Your personal details associated with
+                    your TruckPlan account.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary-custom"
+                  onClick={openAccountModal}
+                >
+                  <Pencil size={16} />
+                  Edit Profile
+                </button>
+              </div>
+
+              <div className="settings-profile-summary">
+                <div className="settings-profile-avatar">
+                  {(
+                    account?.firstName?.[0] ||
+                    account?.username?.[0] ||
+                    "U"
+                  ).toUpperCase()}
+                </div>
+
+                <div>
+                  <h3>
+                    {[account?.firstName, account?.lastName]
+                      .filter(Boolean)
+                      .join(" ") || account?.username}
+                  </h3>
+
+                  <p>{account?.email}</p>
+
+                  <span className="settings-role-badge">
+                    {account?.role || user?.role}
+                  </span>
+                </div>
+              </div>
+
+              <div className="settings-details-grid">
+                <Detail
+                  label="First Name"
+                  value={account?.firstName}
+                  icon={UserRound}
+                />
+
+                <Detail
+                  label="Last Name"
+                  value={account?.lastName}
+                  icon={UserRound}
+                />
+
+                <Detail
+                  label="Username"
+                  value={account?.username}
+                  icon={UserRound}
+                />
+
+                <Detail
+                  label="Email Address"
+                  value={account?.email}
+                  icon={Mail}
+                />
+              </div>
+
+              <div className="settings-info-note">
+                <ShieldCheck size={18} />
+                <span>
+                  Your username is currently read-only because
+                  it identifies your JWT login session.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "company" && (
+            <div className="settings-card">
+              <div className="settings-card-header">
+                <div>
+                  <h3>Company Information</h3>
+                  <p>
+                    Business information associated with
+                    your workspace.
+                  </p>
+                </div>
+
+                {isCompanyAdmin && (
+                  <button
+                    type="button"
+                    className="btn btn-primary-custom"
+                    onClick={openCompanyModal}
+                  >
+                    <Pencil size={16} />
+                    Edit Company
+                  </button>
+                )}
+              </div>
+
+              <div className="settings-company-banner">
+                <div className="settings-company-icon">
+                  <Building2 size={28} />
+                </div>
+
+                <div>
+                  <h3>{company?.companyName || "Company"}</h3>
+                  <p>TruckPlan workspace</p>
+                </div>
+
+                <span className="settings-status-badge">
+                  {company?.status || "ACTIVE"}
+                </span>
+              </div>
+
+              <div className="settings-details-grid">
+                <Detail
+                  label="Company Name"
+                  value={company?.companyName}
+                  icon={Building2}
+                />
+
+                <Detail
+                  label="Contact Email"
+                  value={company?.contactEmail}
+                  icon={Mail}
+                />
+
+                <Detail
+                  label="Contact Phone"
+                  value={company?.contactPhone}
+                  icon={Phone}
+                />
+
+                <Detail
+                  label="Company ID"
+                  value={company?.companyId}
+                  icon={ShieldCheck}
+                />
+              </div>
+
+              {!isCompanyAdmin && (
+                <div className="settings-info-note">
+                  <ShieldCheck size={18} />
+                  <span>
+                    Only Company Administrators can edit
+                    company information.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "security" && (
+            <div className="settings-card">
+              <div className="settings-card-header">
+                <div>
+                  <h3>Account Security</h3>
+                  <p>
+                    Protect your account with a strong password.
+                  </p>
+                </div>
+              </div>
+
+              <div className="settings-security-item">
+                <div className="settings-security-icon">
+                  <LockKeyhole size={23} />
+                </div>
+
+                <div className="settings-security-description">
+                  <h4>Password</h4>
+                  <p>
+                    Change your password to keep your account secure.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-outline-custom"
+                  onClick={openPasswordModal}
+                >
+                  Change Password
+                </button>
+              </div>
+
+              <div className="settings-info-note">
+                <ShieldCheck size={18} />
+                <span>
+                  Your current password is verified before a
+                  new password is saved.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "preferences" && (
+            <div className="settings-card">
+              <div className="settings-card-header">
+                <div>
+                  <h3>Application Preferences</h3>
+                  <p>
+                    Customize how information is displayed
+                    in your workspace.
+                  </p>
+                </div>
+              </div>
+
+              <div className="settings-preference-list">
+                <div className="settings-preference-item">
+                  <div className="settings-preference-info">
+                    <div className="settings-preference-icon">
+                      <CalendarDays size={20} />
+                    </div>
+
+                    <div>
+                      <h4>Date Format</h4>
+                      <p>Choose how dates appear in the interface.</p>
+                    </div>
+                  </div>
+
+                  <select
+                    className="form-select settings-preference-select"
+                    value={preferences.dateFormat}
+                    onChange={(event) =>
+                      handlePreferenceChange(
+                        "dateFormat",
+                        event.target.value
+                      )
+                    }
+                  >
+                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                  </select>
+                </div>
+
+                <div className="settings-preference-item">
+                  <div className="settings-preference-info">
+                    <div className="settings-preference-icon">
+                      <Globe size={20} />
+                    </div>
+
+                    <div>
+                      <h4>Time Zone</h4>
+                      <p>Select your preferred operating time zone.</p>
+                    </div>
+                  </div>
+
+                  <select
+                    className="form-select settings-preference-select"
+                    value={preferences.timeZone}
+                    onChange={(event) =>
+                      handlePreferenceChange(
+                        "timeZone",
+                        event.target.value
+                      )
+                    }
+                  >
+                    <option value="America/New_York">
+                      Eastern Time
+                    </option>
+                    <option value="America/Chicago">
+                      Central Time
+                    </option>
+                    <option value="America/Denver">
+                      Mountain Time
+                    </option>
+                    <option value="America/Los_Angeles">
+                      Pacific Time
+                    </option>
+                    <option value="America/Toronto">
+                      Toronto
+                    </option>
+                    <option value="America/Vancouver">
+                      Vancouver
+                    </option>
+                    <option value="Asia/Kolkata">
+                      India Standard Time
+                    </option>
+                    <option value="UTC">UTC</option>
+                  </select>
+                </div>
+
+                <div className="settings-preference-item">
+                  <div className="settings-preference-info">
+                    <div className="settings-preference-icon">
+                      <SlidersHorizontal size={20} />
+                    </div>
+
+                    <div>
+                      <h4>Compact View</h4>
+                      <p>
+                        Preference for a denser information layout.
+                      </p>
+                    </div>
+                  </div>
+
+                  <label className="settings-toggle">
+                    <input
+                      type="checkbox"
+                      checked={preferences.compactView}
+                      onChange={(event) =>
+                        handlePreferenceChange(
+                          "compactView",
+                          event.target.checked
+                        )
+                      }
+                    />
+                    <span />
+                  </label>
+                </div>
+              </div>
+
+              <div className="settings-info-note">
+                <Clock3 size={18} />
+                <span>
+                  Preferences are currently saved in this browser.
+                  They are not yet synchronized across devices.
+                </span>
+              </div>
+            </div>
+          )}
+        </main>
       </div>
+
+      {modal === "account" && (
+        <Modal
+          title="Edit Personal Information"
+          onClose={() => setModal("")}
+        >
+          <form onSubmit={handleAccountSave}>
+            <FormError error={error} />
+
+            <div className="settings-modal-form-grid">
+              <Field
+                label="First Name"
+                value={accountForm.firstName}
+                onChange={(value) =>
+                  setAccountForm({
+                    ...accountForm,
+                    firstName: value,
+                  })
+                }
+                required
+              />
+
+              <Field
+                label="Last Name"
+                value={accountForm.lastName}
+                onChange={(value) =>
+                  setAccountForm({
+                    ...accountForm,
+                    lastName: value,
+                  })
+                }
+                required
+              />
+
+              <div className="form-group settings-form-full">
+                <label>Email Address</label>
+                <input
+                  type="email"
+                  className="form-control"
+                  value={accountForm.email}
+                  onChange={(event) =>
+                    setAccountForm({
+                      ...accountForm,
+                      email: event.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <ModalActions
+              saving={saving}
+              onCancel={() => setModal("")}
+              label="Save Changes"
+            />
+          </form>
+        </Modal>
+      )}
+
+      {modal === "company" && (
+        <Modal
+          title="Edit Company Information"
+          onClose={() => setModal("")}
+        >
+          <form onSubmit={handleCompanySave}>
+            <FormError error={error} />
+
+            <div className="settings-modal-form-grid">
+              <div className="form-group settings-form-full">
+                <label>Company Name</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={companyForm.companyName}
+                  onChange={(event) =>
+                    setCompanyForm({
+                      ...companyForm,
+                      companyName: event.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Contact Email</label>
+                <input
+                  type="email"
+                  className="form-control"
+                  value={companyForm.contactEmail}
+                  onChange={(event) =>
+                    setCompanyForm({
+                      ...companyForm,
+                      contactEmail: event.target.value,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Contact Phone</label>
+                <input
+                  type="tel"
+                  className="form-control"
+                  value={companyForm.contactPhone}
+                  onChange={(event) =>
+                    setCompanyForm({
+                      ...companyForm,
+                      contactPhone: event.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <ModalActions
+              saving={saving}
+              onCancel={() => setModal("")}
+              label="Save Company"
+            />
+          </form>
+        </Modal>
+      )}
+
+      {modal === "password" && (
+        <Modal
+          title="Change Password"
+          onClose={() => setModal("")}
+        >
+          <form onSubmit={handlePasswordSave}>
+            <FormError error={error} />
+
+            <div className="settings-password-fields">
+              <PasswordField
+                label="Current Password"
+                value={passwordForm.currentPassword}
+                onChange={(value) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    currentPassword: value,
+                  })
+                }
+              />
+
+              <PasswordField
+                label="New Password"
+                value={passwordForm.newPassword}
+                onChange={(value) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    newPassword: value,
+                  })
+                }
+              />
+
+              <PasswordField
+                label="Confirm New Password"
+                value={passwordForm.confirmPassword}
+                onChange={(value) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    confirmPassword: value,
+                  })
+                }
+              />
+
+              <p className="settings-password-hint">
+                Use at least 8 characters. Your new password
+                must differ from your current password.
+              </p>
+            </div>
+
+            <ModalActions
+              saving={saving}
+              onCancel={() => setModal("")}
+              label="Update Password"
+            />
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Detail({ label, value, icon: Icon }) {
+  return (
+    <div className="settings-detail-item">
+      <div className="settings-detail-icon">
+        <Icon size={17} />
+      </div>
+
+      <div>
+        <span>{label}</span>
+        <strong>{value || "Not provided"}</strong>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, required }) {
+  return (
+    <div className="form-group">
+      <label>{label}</label>
+      <input
+        type="text"
+        className="form-control"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+      />
+    </div>
+  );
+}
+
+function PasswordField({ label, value, onChange }) {
+  return (
+    <div className="form-group">
+      <label>{label}</label>
+      <input
+        type="password"
+        className="form-control"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        autoComplete="new-password"
+        minLength={label === "Current Password" ? undefined : 8}
+        maxLength={72}
+        required
+      />
+    </div>
+  );
+}
+
+function FormError({ error }) {
+  if (!error) return null;
+
+  return (
+    <div className="alert alert-danger settings-modal-error">
+      <AlertCircle size={17} />
+      {error}
+    </div>
+  );
+}
+
+function ModalActions({ saving, onCancel, label }) {
+  return (
+    <div className="settings-modal-actions">
+      <button
+        type="button"
+        className="btn btn-outline-custom"
+        onClick={onCancel}
+        disabled={saving}
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        className="btn btn-primary-custom"
+        disabled={saving}
+      >
+        {saving ? (
+          <>
+            <LoaderCircle size={16} className="settings-spinner" />
+            Saving...
+          </>
+        ) : (
+          <>
+            <Save size={16} />
+            {label}
+          </>
+        )}
+      </button>
     </div>
   );
 }

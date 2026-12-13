@@ -12,9 +12,7 @@ import authApi from "../api/authApi";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() =>
-    authApi.getToken()
-  );
+  const [token, setToken] = useState(() => authApi.getToken());
 
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("truckplan_user");
@@ -27,10 +25,8 @@ export function AuthProvider({ children }) {
     }
   });
 
-  // Login user
   const login = useCallback(async (credentials) => {
     const response = await authApi.login(credentials);
-
     const receivedToken = response.token;
 
     if (!receivedToken) {
@@ -55,11 +51,9 @@ export function AuthProvider({ children }) {
     return response;
   }, []);
 
-  // Register user
   const register = useCallback(async (userData) => {
     const response = await authApi.register(userData);
 
-    // Automatically authenticate if registration returns a token.
     if (response.token) {
       const registeredUser = {
         userId: response.userId,
@@ -71,7 +65,6 @@ export function AuthProvider({ children }) {
       };
 
       authApi.saveToken(response.token);
-
       localStorage.setItem(
         "truckplan_user",
         JSON.stringify(registeredUser)
@@ -84,10 +77,26 @@ export function AuthProvider({ children }) {
     return response;
   }, []);
 
-  // Logout user
+  const updateUser = useCallback((updates) => {
+    setUser((currentUser) => {
+      if (!currentUser) return currentUser;
+
+      const updatedUser = {
+        ...currentUser,
+        ...updates,
+      };
+
+      localStorage.setItem(
+        "truckplan_user",
+        JSON.stringify(updatedUser)
+      );
+
+      return updatedUser;
+    });
+  }, []);
+
   const logout = useCallback(() => {
     authApi.logout();
-
     localStorage.removeItem("truckplan_user");
 
     setToken(null);
@@ -101,9 +110,10 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(token),
       login,
       register,
+      updateUser,
       logout,
     }),
-    [token, user, login, register, logout]
+    [token, user, login, register, updateUser, logout]
   );
 
   return (
@@ -113,17 +123,12 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Access authentication context
 export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside an AuthProvider"
-    );
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
   return context;
 }
-
-export default AuthContext;
