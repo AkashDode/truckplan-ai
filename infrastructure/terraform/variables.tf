@@ -1,3 +1,4 @@
+
 variable "aws_region" {
   description = "AWS region"
   type        = string
@@ -61,4 +62,9 @@ variable "db_username" {
   description = "RDS master username"
   type        = string
   default     = "truckplanadmin"
+}
+
+variable "admin_cidr" {
+  description = "Public IP CIDR allowed to SSH into EC2 instances"
+  type        = string
 }

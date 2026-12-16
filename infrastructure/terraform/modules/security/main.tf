@@ -2,7 +2,7 @@ locals {
   common_name = "${var.project_name}-${var.environment}"
 }
 
-# Jenkins security group
+# Jenkins Security Group
 resource "aws_security_group" "jenkins" {
   name        = "${local.common_name}-jenkins-sg"
   description = "Security group for Jenkins CI server"
@@ -13,7 +13,7 @@ resource "aws_security_group" "jenkins" {
   })
 }
 
-# Tomcat security group
+# Tomcat Security Group
 resource "aws_security_group" "tomcat" {
   name        = "${local.common_name}-tomcat-sg"
   description = "Security group for Tomcat application server"
@@ -24,7 +24,7 @@ resource "aws_security_group" "tomcat" {
   })
 }
 
-# RDS security group
+# RDS Security Group
 resource "aws_security_group" "rds" {
   name        = "${local.common_name}-rds-sg"
   description = "Security group for private MySQL RDS"
@@ -35,7 +35,54 @@ resource "aws_security_group" "rds" {
   })
 }
 
-# Jenkins -> Tomcat deployment traffic
+# Admin PC -> Jenkins SSH (Port 22)
+resource "aws_security_group_rule" "jenkins_ssh" {
+  type              = "ingress"
+  description       = "Allow SSH from admin public IP"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  security_group_id = aws_security_group.jenkins.id
+  cidr_blocks       = [var.admin_cidr]
+}
+
+# Admin PC -> Jenkins Web UI (Port 8080)
+resource "aws_security_group_rule" "jenkins_http_admin" {
+  type              = "ingress"
+  description       = "Allow Jenkins Web UI from admin public IP"
+  from_port         = 8080
+  to_port           = 8080
+  protocol          = "tcp"
+  security_group_id = aws_security_group.jenkins.id
+  cidr_blocks       = [var.admin_cidr]
+}
+
+
+# Admin PC -> Tomcat SSH (Port 22)
+resource "aws_security_group_rule" "tomcat_ssh" {
+  type              = "ingress"
+  description       = "Allow SSH from admin public IP"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  security_group_id = aws_security_group.tomcat.id
+  cidr_blocks       = [var.admin_cidr]
+}
+
+
+# Admin PC -> Tomcat HTTP access (Port 8080)
+resource "aws_security_group_rule" "tomcat_http_admin" {
+  type              = "ingress"
+  description       = "Allow Tomcat HTTP access from admin public IP"
+  from_port         = 8080
+  to_port           = 8080
+  protocol          = "tcp"
+  security_group_id = aws_security_group.tomcat.id
+  cidr_blocks       = [var.admin_cidr]
+}
+
+
+# Jenkins -> Tomcat Deployment Traffic (Port 8080)
 resource "aws_security_group_rule" "jenkins_to_tomcat" {
   type                     = "ingress"
   description              = "Allow Jenkins to deploy WAR to Tomcat"
@@ -46,7 +93,7 @@ resource "aws_security_group_rule" "jenkins_to_tomcat" {
   source_security_group_id = aws_security_group.jenkins.id
 }
 
-# Tomcat -> RDS MySQL traffic
+# Tomcat -> RDS MySQL Traffic (Port 3306)
 resource "aws_security_group_rule" "tomcat_to_rds" {
   type                     = "ingress"
   description              = "Allow Tomcat to connect to MySQL"
@@ -57,7 +104,7 @@ resource "aws_security_group_rule" "tomcat_to_rds" {
   source_security_group_id = aws_security_group.tomcat.id
 }
 
-# Outbound access for package installation, AWS APIs and application connections
+# Jenkins Outbound Traffic
 resource "aws_security_group_rule" "jenkins_egress" {
   type              = "egress"
   description       = "Allow outbound traffic"
@@ -68,6 +115,7 @@ resource "aws_security_group_rule" "jenkins_egress" {
   cidr_blocks       = ["0.0.0.0/0"]
 }
 
+# Tomcat Outbound Traffic
 resource "aws_security_group_rule" "tomcat_egress" {
   type              = "egress"
   description       = "Allow outbound traffic"
@@ -78,6 +126,7 @@ resource "aws_security_group_rule" "tomcat_egress" {
   cidr_blocks       = ["0.0.0.0/0"]
 }
 
+# RDS Outbound Traffic
 resource "aws_security_group_rule" "rds_egress" {
   type              = "egress"
   description       = "Allow outbound traffic"

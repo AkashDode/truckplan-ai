@@ -1,3 +1,4 @@
+
 locals {
   common_tags = {
     Project     = "TruckPlan AI"
@@ -6,6 +7,7 @@ locals {
   }
 }
 
+# Networking Module
 module "networking" {
   source = "./modules/networking"
 
@@ -19,16 +21,19 @@ module "networking" {
   tags = local.common_tags
 }
 
+# Security Module
 module "security" {
   source = "./modules/security"
 
   project_name = var.project_name
   environment  = var.environment
   vpc_id       = module.networking.vpc_id
+  admin_cidr   = var.admin_cidr
 
   tags = local.common_tags
 }
 
+# EC2 Module
 module "ec2" {
   source = "./modules/ec2"
 
@@ -45,6 +50,7 @@ module "ec2" {
   tags = local.common_tags
 }
 
+# RDS Module
 module "rds" {
   source = "./modules/rds"
 
