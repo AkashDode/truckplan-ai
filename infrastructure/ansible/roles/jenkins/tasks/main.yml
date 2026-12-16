@@ -1,0 +1,177 @@
+
+---
+- name: Import Jenkins LTS signing key
+  ansible.builtin.rpm_key:
+    state: present
+    key: https://pkg.jenkins.io/rpm-stable/jenkins.io-2026.key
+
+- name: Configure Jenkins LTS repository
+  ansible.builtin.yum_repository:
+    name: jenkins
+    description: Jenkins LTS Repository
+    baseurl: https://pkg.jenkins.io/rpm-stable
+    enabled: true
+    gpgcheck: true
+    gpgkey: https://pkg.jenkins.io/rpm-stable/jenkins.io-2026.key
+
+# --------------------------------------------------
+# Jenkins installation
+# --------------------------------------------------
+
+- name: Install Jenkins dependencies
+  ansible.builtin.dnf:
+    name:
+      - fontconfig
+    state: present
+    update_cache: true
+
+- name: Install Jenkins LTS
+  ansible.builtin.dnf:
+    name: jenkins
+    state: present
+    update_cache: true
+
+# --------------------------------------------------
+# Maven configuration - Java 21
+# --------------------------------------------------
+
+- name: Install Maven build tool
+  ansible.builtin.dnf:
+    name: maven
+    state: present
+    update_cache: true
+
+- name: Configure Maven to use Java 21
+  ansible.builtin.copy:
+    dest: /etc/mavenrc
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64
+      export PATH=$JAVA_HOME/bin:$PATH
+
+- name: Verify Java version
+  ansible.builtin.command: java -version
+  register: java_version
+  changed_when: false
+
+- name: Display Java version
+  ansible.builtin.debug:
+    var: java_version.stderr_lines
+
+- name: Verify Maven version
+  ansible.builtin.command: mvn -version
+  register: maven_version
+  changed_when: false
+  environment:
+    JAVA_HOME: /usr/lib/jvm/java-21-amazon-corretto.x86_64
+    PATH: /usr/lib/jvm/java-21-amazon-corretto.x86_64/bin:{{ ansible_env.PATH }}
+
+- name: Display Maven version
+  ansible.builtin.debug:
+    var: maven_version.stdout_lines
+
+# --------------------------------------------------
+# Docker installation
+# --------------------------------------------------
+
+- name: Install Docker
+  ansible.builtin.dnf:
+    name: docker
+    state: present
+    update_cache: true
+
+- name: Start and enable Docker service
+  ansible.builtin.systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Add Jenkins user to Docker group
+  ansible.builtin.user:
+    name: jenkins
+    groups: docker
+    append: true
+
+- name: Verify Docker installation
+  ansible.builtin.command: docker --version
+  register: docker_version
+  changed_when: false
+
+- name: Display Docker version
+  ansible.builtin.debug:
+    var: docker_version.stdout
+
+# --------------------------------------------------
+# Docker Compose installation
+# --------------------------------------------------
+
+- name: Create Docker CLI plugins directory
+  ansible.builtin.file:
+    path: /usr/local/lib/docker/cli-plugins
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install Docker Compose plugin
+  ansible.builtin.get_url:
+    url: https://github.com/docker/compose/releases/download/v2.39.4/docker-compose-linux-x86_64
+    dest: /usr/local/lib/docker/cli-plugins/docker-compose
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Verify Docker Compose installation
+  ansible.builtin.command: docker compose version
+  register: compose_version
+  changed_when: false
+
+- name: Display Docker Compose version
+  ansible.builtin.debug:
+    var: compose_version.stdout
+
+# --------------------------------------------------
+# SonarQube Linux kernel configuration
+# --------------------------------------------------
+
+- name: Configure SonarQube kernel settings
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-sonarqube.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      vm.max_map_count=262144
+
+- name: Apply SonarQube kernel setting
+  ansible.builtin.sysctl:
+    name: vm.max_map_count
+    value: '262144'
+    state: present
+    sysctl_file: /etc/sysctl.d/99-sonarqube.conf
+    reload: true
+
+# --------------------------------------------------
+# Jenkins service configuration
+# --------------------------------------------------
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart Jenkins to apply Docker group membership
+  ansible.builtin.systemd:
+    name: jenkins
+    state: restarted
+    enabled: true
+
+- name: Check Jenkins service status
+  ansible.builtin.command: systemctl is-active jenkins
+  register: jenkins_status
+  changed_when: false
+
+- name: Display Jenkins service status
+  ansible.builtin.debug:
+    var: jenkins_status.stdout

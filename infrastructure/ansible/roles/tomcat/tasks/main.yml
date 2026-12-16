@@ -1,0 +1,108 @@
+
+---
+- name: Create Tomcat group
+  ansible.builtin.group:
+    name: tomcat
+    system: true
+    state: present
+
+- name: Create Tomcat user
+  ansible.builtin.user:
+    name: tomcat
+    group: tomcat
+    home: /opt/tomcat
+    shell: /sbin/nologin
+    system: true
+    create_home: false
+
+- name: Resolve Java executable path
+  ansible.builtin.command:
+    argv:
+      - readlink
+      - -f
+      - /usr/bin/java
+  register: java_binary
+  changed_when: false
+
+- name: Set Java home directory
+  ansible.builtin.set_fact:
+    java_home: "{{ java_binary.stdout | dirname | dirname }}"
+
+- name: Display Java home
+  ansible.builtin.debug:
+    msg: "Detected JAVA_HOME: {{ java_home }}"
+
+- name: Download Apache Tomcat 10.1.63
+  ansible.builtin.get_url:
+    url: https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.63/bin/apache-tomcat-10.1.63.tar.gz
+    dest: /tmp/apache-tomcat.tar.gz
+    mode: '0644'
+
+- name: Create Tomcat installation directory
+  ansible.builtin.file:
+    path: /opt/tomcat
+    state: directory
+    owner: tomcat
+    group: tomcat
+    mode: '0755'
+
+- name: Extract Tomcat archive
+  ansible.builtin.unarchive:
+    src: /tmp/apache-tomcat.tar.gz
+    dest: /opt/tomcat
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+    owner: tomcat
+    group: tomcat
+
+- name: Set Tomcat directory permissions
+  ansible.builtin.file:
+    path: /opt/tomcat
+    owner: tomcat
+    group: tomcat
+    recurse: true
+
+- name: Ensure Tomcat scripts are executable
+  ansible.builtin.file:
+    path: /opt/tomcat/bin
+    state: directory
+    owner: tomcat
+    group: tomcat
+    mode: '0755'
+
+- name: Create Tomcat systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/tomcat.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Apache Tomcat 10.1
+      After=network.target
+
+      [Service]
+      Type=forking
+      User=tomcat
+      Group=tomcat
+      Environment="JAVA_HOME={{ java_home }}"
+      Environment="CATALINA_HOME=/opt/tomcat"
+      Environment="CATALINA_BASE=/opt/tomcat"
+      Environment="CATALINA_PID=/opt/tomcat/temp/tomcat.pid"
+      ExecStart=/opt/tomcat/bin/startup.sh
+      ExecStop=/opt/tomcat/bin/shutdown.sh
+      Restart=on-failure
+      SuccessExitStatus=143
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart Tomcat
+
+- name: Enable and start Tomcat
+  ansible.builtin.systemd:
+    name: tomcat
+    enabled: true
+    state: started
+    daemon_reload: true
+

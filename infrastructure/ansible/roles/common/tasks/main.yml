@@ -1,0 +1,21 @@
+---
+- name: Install Java 21 and required utilities
+  ansible.builtin.dnf:
+    name:
+      - java-21-amazon-corretto-devel
+      - wget
+      - curl-minimal
+      - unzip
+      - tar
+      - git
+    state: present
+
+- name: Verify Java installation
+  ansible.builtin.command: java -version
+  register: java_version
+  changed_when: false
+
+- name: Display Java version
+  ansible.builtin.debug:
+    var: java_version.stderr
+      

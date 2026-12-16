@@ -1,0 +1,23 @@
+
+---
+- name: Prepare all AWS servers
+  hosts: aws_servers
+  become: true
+  gather_facts: true
+  roles:
+    - common
+
+- name: Configure Jenkins server
+  hosts: jenkins_servers
+  become: true
+  gather_facts: true
+  roles:
+    - jenkins
+
+- name: Configure Tomcat server
+  hosts: tomcat_servers
+  become: true
+  gather_facts: true
+  roles:
+    - tomcat
+
